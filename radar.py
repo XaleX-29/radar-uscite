@@ -1,8 +1,10 @@
 """RADAR — raccoglie le uscite musicali del giorno nei generi di Alexander.
 
-Fonti (aperte e gratuite, senza chiavi):
+Fonti (gratuite):
   - Deezer API: uscite degli artisti del "pool" (preferiti + simili + simili dei simili)
   - MusicBrainz: uscite di nicchia cercate per genere (tag)
+  - Last.fm (se c'è LASTFM_KEY): generi veri (tag) e ascoltatori, per un voto più preciso
+Impara dai tasti ✕ / ♥ della pagina (cache/voti.json).
 
 Scrive docs/data.json (letto dalla pagina docs/index.html) e, se c'è la
 variabile NTFY_TOPIC, manda una notifica al telefono con ntfy.
@@ -12,12 +14,15 @@ Uso:  python3 radar.py            (normale)
 """
 import argparse, datetime as dt, json, math, os, pathlib, re, threading, time
 import urllib.parse, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+
+from raccogli_voti import carica_voti
 
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
-VERSIONE_POOL = 3  # cambiala per forzare la ricostruzione
+VERSIONE_POOL = 4  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
@@ -65,6 +70,65 @@ TAG_MB = {  # tag MusicBrainz -> sezione
     "techno": "dark_club", "hardstyle": "dark_club", "gabber": "dark_club", "hardcore techno": "dark_club",
     "schranz": "dark_club", "hard trance": "dark_club", "aggrotech": "dark_club", "dark electro": "dark_club",
 }
+
+# ---------------------------------------------------------------- gusti imparati da ✕ e ♥
+SCARTI, PIACIUTI = carica_voti()
+BLOCCATI = {norm_ for d in SCARTI for norm_ in [re.sub(r"[^a-z0-9]", "", d.get("artista", "").lower())] if norm_}
+BLOCCATI_ID = {str(d["artista_id"]) for d in SCARTI if d.get("artista_id")}
+PADRI_NO = Counter(str(d["padre"]) for d in SCARTI if d.get("padre"))
+SEZ_GEN_NO = Counter((d.get("sez"), d.get("genere")) for d in SCARTI)
+PADRI_SI = Counter(str(d["padre"]) for d in PIACIUTI if d.get("padre"))
+SEZ_GEN_SI = Counter((d.get("sez"), d.get("genere")) for d in PIACIUTI)
+TAG_NO = Counter(t for d in SCARTI for t in d.get("tags", []))
+TAG_SI = Counter(t for d in PIACIUTI for t in d.get("tags", []))
+
+
+def penalita(padre, sez, genere, tags=()):
+    """Punti tolti (positivo) o aggiunti (negativo) in base a ✕ e ♥ su roba simile."""
+    meno = 12 * PADRI_NO.get(str(padre), 0) + 4 * SEZ_GEN_NO.get((sez, genere), 0)
+    meno += min(2 * sum(TAG_NO.get(t, 0) for t in tags), 12)
+    piu = 8 * PADRI_SI.get(str(padre), 0) + 3 * SEZ_GEN_SI.get((sez, genere), 0)
+    piu += min(2 * sum(TAG_SI.get(t, 0) for t in tags), 12)
+    return min(meno, 45) - min(piu, 25)
+
+
+# ---------------------------------------------------------------- Last.fm (generi veri)
+LASTFM_KEY = os.environ.get("LASTFM_KEY", "")
+# tag che non vuoi mai (se sono tra i primi 3 dell'artista)
+TAG_VIETATI = {"jazz", "country", "schlager", "christmas", "classical", "bollywood", "folk",
+               "singer-songwriter", "cantautori", "indie pop", "italian indie", "itpop", "easy listening",
+               "gospel", "reggaeton", "latin", "children's music", "musica leggera", "volksmusik",
+               "smooth jazz", "new age", "worship", "christian", "bhangra", "filmi"}
+# tag rock/metal: ok solo in Eccezioni e Rap scuro (trap metal ecc.)
+TAG_ROCK = {"rock", "indie rock", "alternative rock", "hard rock", "classic rock", "metal", "heavy metal",
+            "metalcore", "post-hardcore", "punk", "pop punk", "garage rock", "grunge", "emo",
+            "post-rock", "shoegaze", "stoner rock", "progressive rock", "thrash metal", "death metal"}
+_lfm = {}
+_lfm_lock = threading.Lock()
+
+
+def lastfm(artista):
+    """(tags, ascoltatori) dell'artista su Last.fm, oppure (None, 0) se non disponibile."""
+    if not LASTFM_KEY:
+        return None, 0
+    k = norm(artista)
+    with _lfm_lock:
+        if k in _lfm:
+            return _lfm[k]
+    d = get_json("https://ws.audioscrobbler.com/2.0/?" + urllib.parse.urlencode(
+        {"method": "artist.getinfo", "artist": artista, "api_key": LASTFM_KEY, "format": "json",
+         "autocorrect": 1}), intervallo=0.13) or {}
+    a = d.get("artist") or {}
+    tags = [t["name"].lower() for t in (a.get("tags") or {}).get("tag", [])][:5]
+    try:
+        ascolt = int((a.get("stats") or {}).get("listeners", 0))
+    except ValueError:
+        ascolt = 0
+    ris = (tags if a else None), ascolt
+    with _lfm_lock:
+        _lfm[k] = ris
+    return ris
+
 
 # ---------------------------------------------------------------- rete
 _lock = threading.Lock()
@@ -119,13 +183,13 @@ def costruisci_pool():
     semi = json.loads(SEMI.read_text(encoding="utf-8"))
     pool = {}
 
-    def aggiungi(a, sez, livello):
+    def aggiungi(a, sez, livello, padre=None):
         k = str(a["id"])
-        if a["name"].lower() in VIETATI:
+        if a["name"].lower() in VIETATI or k in BLOCCATI_ID or norm(a["name"]) in BLOCCATI:
             return False
         if k in pool and pool[k]["livello"] <= livello:
             return False
-        pool[k] = {"nome": a["name"], "sez": sez, "livello": livello, "fan": a.get("nb_fan", 0)}
+        pool[k] = {"nome": a["name"], "sez": sez, "livello": livello, "fan": a.get("nb_fan", 0), "padre": padre}
         return True
 
     lista = [(n, s) for s, nomi in semi.items() for n in nomi]
@@ -134,6 +198,7 @@ def costruisci_pool():
     for a, sez in trovati:
         if a:
             aggiungi(a, sez, 0)
+    aggiungi_piaciuti(pool)
     print(f"  livello 0: {len(pool)} artisti")
 
     def simili(k):
@@ -148,7 +213,7 @@ def costruisci_pool():
         for a in rel[:8] if sez == "eccezioni" else rel:
             if sez == "eccezioni" and a.get("nb_fan", 0) < 50_000:
                 continue  # in generi che ti piacciono meno: solo artisti solidi
-            if aggiungi(a, sez, 1) and sez != "eccezioni":
+            if aggiungi(a, sez, 1, padre=k) and sez != "eccezioni":
                 nuovi1.append(str(a["id"]))
     print(f"  livello 1: {len(nuovi1)} artisti simili")
 
@@ -164,7 +229,7 @@ def costruisci_pool():
         for a in rel[:8]:
             if n2 >= 4000:
                 break
-            if 300 <= a.get("nb_fan", 0) <= 400_000 and aggiungi(a, "scoperte", 2):
+            if 300 <= a.get("nb_fan", 0) <= 400_000 and aggiungi(a, "scoperte", 2, padre=k):
                 pool[str(a["id"])]["da"] = pool[k]["sez"]
                 n2 += 1
     print(f"  livello 2 (scoperte): {n2} artisti")
@@ -174,11 +239,24 @@ def costruisci_pool():
     return pool
 
 
+def aggiungi_piaciuti(pool):
+    """Gli artisti col ♥ diventano 'seguiti' (livello 0)."""
+    for d in PIACIUTI:
+        k = str(d.get("artista_id") or "")
+        if not k or (k in pool and pool[k]["livello"] == 0):
+            continue
+        sez = d.get("sez", "scoperte")
+        if sez == "scoperte":
+            sez = d.get("da") or "scoperte"
+        pool[k] = {"nome": d.get("artista", ""), "sez": sez, "livello": 0, "fan": 0, "padre": None}
+
+
 def carica_pool():
     if POOL.exists():
         d = json.loads(POOL.read_text(encoding="utf-8"))
         eta = (dt.date.today() - dt.date.fromisoformat(d["creato"])).days
         if eta < 7 and d.get("versione") == VERSIONE_POOL:
+            aggiungi_piaciuti(d["artisti"])
             return d["artisti"]
     print("Ricostruisco il pool di artisti (una volta a settimana)...")
     return costruisci_pool()
@@ -229,14 +307,27 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     if fuori_genere and not (info["sez"] == "scoperte" and gid in GENERI_LARGHI):
         return None
     artista = alb.get("artist", {}).get("name", info["nome"])
-    if artista.lower() in VIETATI:
+    if artista.lower() in VIETATI or norm(artista) in BLOCCATI or str(k) in BLOCCATI_ID:
         return None
     fan = alb.get("artist", {}).get("nb_fan") or info.get("fan", 0)
     if not fan:
         fan = (dz(f"artist/{k}") or {}).get("nb_fan", 0)
-    if fan < (50 if info["livello"] == 0 else 250):
+    if fan < (50 if info["livello"] == 0 else 250) and not any(norm(artista) == norm(d.get("artista", "")) for d in PIACIUTI):
         return None
-    s = punteggio(fan, lead.get("rank", 0), info["livello"])
+    tags, ascolt = lastfm(artista)
+    if tags is not None:
+        primi = set(tags[:3])
+        if primi & TAG_VIETATI:
+            return None
+        if info["sez"] not in ("eccezioni", "rap_scuro") and tags and tags[0] in TAG_ROCK:
+            if info["sez"] != "scoperte":
+                return None
+            fuori_genere = True  # scoperta rock: passa solo se forte
+    s = punteggio(max(fan, ascolt // 3), lead.get("rank", 0), info["livello"])
+    s -= penalita(info.get("padre"), info["sez"], gid, tags or ())
+    s = min(s, 100)
+    if s < 18:
+        return None  # troppo vicino a cose che hai scartato
     if fuori_genere and s < 50:
         return None  # scoperta di un genere diverso: la tengo solo se è forte
     if info["sez"] == "eccezioni" and info["livello"] > 0 and s < 55:
@@ -265,6 +356,10 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         },
         "fonte": fonte,
         "genere": gid,
+        "artista_id": str(k),
+        "padre": info.get("padre"),
+        "tags": (tags or [])[:3],
+        "ascoltatori": ascolt,
     }
 
 
@@ -329,6 +424,38 @@ def notifica(nuovi, url_pagina):
         print("Notifica non inviata:", e)
 
 
+def playlist(oggi):
+    """Lista dei ♥ (più recenti prima) in formato 'Artista - Brano' per TuneMyMusic."""
+    voci = sorted(PIACIUTI, key=lambda d: -(d.get("quando") or 0))
+    out = []
+    for d in voci:
+        titolo = d.get("brano") or d.get("titolo") or ""
+        out.append({"id": d.get("id"), "artista": d.get("artista", ""), "brano": titolo,
+                    "quando": d.get("quando") or 0})
+    sett = int(time.time()) - 7 * 86400
+    settimana = [x for x in out if x["quando"] >= sett]
+    (QUI / "docs/playlist.txt").write_text("\n".join(f"{x['artista']} - {x['brano']}" for x in out) + "\n",
+                                          encoding="utf-8")
+    (QUI / "docs/playlist_settimana.txt").write_text(
+        "\n".join(f"{x['artista']} - {x['brano']}" for x in settimana) + "\n", encoding="utf-8")
+    return out, settimana
+
+
+def notifica_playlist(settimana, url_pagina):
+    topic = os.environ.get("NTFY_TOPIC")
+    if not topic or not settimana or dt.date.today().weekday() != 6:  # solo la domenica
+        return
+    testo = f"{len(settimana)} pezzi col ♥ questa settimana. Apri la pagina, tocca ♥ Playlist e copiala su TuneMyMusic."
+    req = urllib.request.Request(
+        "https://ntfy.sh/" + topic, data=testo.encode("utf-8"), method="POST",
+        headers={"Title": "RADAR - la tua playlist della settimana", "Tags": "heart",
+                 **({"Click": url_pagina + "#playlist"} if url_pagina else {})})
+    try:
+        urllib.request.urlopen(req, timeout=20)
+    except Exception as e:
+        print("Notifica playlist non inviata:", e)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
@@ -342,6 +469,8 @@ def main():
 
     vecchi = json.loads(DATI.read_text(encoding="utf-8")) if DATI.exists() else {"giorni": []}
     gia = {x["id"] for g in vecchi["giorni"] for x in g["uscite"]}
+    print(f"Gusti: {len(SCARTI)} ✕, {len(PIACIUTI)} ♥, {len(BLOCCATI)} artisti bloccati. "
+          f"Last.fm: {'sì' if LASTFM_KEY else 'no (manca LASTFM_KEY)'}")
 
     pool = carica_pool()
     print(f"Controllo {len(pool)} artisti, uscite dal {da} al {a}...")
@@ -369,10 +498,14 @@ def main():
     giorni.insert(0, {"data": a, "uscite": uscite_oggi})
     giorni = giorni[:14]  # tengo due settimane
 
+    tutti_piaciuti, settimana = playlist(oggi)
     DATI.write_text(json.dumps({"aggiornato": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
-                                "sezioni": SEZIONI, "giorni": giorni}, ensure_ascii=False), encoding="utf-8")
+                                "sezioni": SEZIONI, "giorni": giorni,
+                                "nascosti": sorted({d["id"] for d in SCARTI if d.get("id")}),
+                                "piaciuti": tutti_piaciuti}, ensure_ascii=False), encoding="utf-8")
     print(f"Fatto: {len(nuovi)} nuove uscite salvate.")
     notifica(nuovi, os.environ.get("PAGINA_URL", ""))
+    notifica_playlist(settimana, os.environ.get("PAGINA_URL", ""))
 
 
 if __name__ == "__main__":

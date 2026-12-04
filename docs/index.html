@@ -71,6 +71,19 @@
   .btn.play.on { background: var(--acid); color: #000; }
   .btn.sp { border-color: #1ed760; color: #1ed760; }
   .btn.alt { color: var(--muted); }
+  .btn.no { border-color: var(--hot); color: var(--hot); }
+  .btn.si { border-color: #ff4fa3; color: #ff4fa3; margin-left: auto; }
+  .btn.si.on { background: #ff4fa3; color: #000; }
+  .generi { font-family: var(--mono); font-size: 10px; color: #b5b5b5; }
+  #giorni .chip.pl { border-color: #ff4fa3; color: #ff4fa3; }
+  #giorni .chip.pl[aria-pressed="true"] { background: #ff4fa3; color: #000; }
+  .pl-riga { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
+  .pl-riga small { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .pl-azioni { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+  .spiega { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .scartata { display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
+              border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .scartata button { color: var(--text); text-decoration: underline; font-size: 12px; font-family: var(--mono); }
   .brano { font-family: var(--mono); font-size: 10px; color: var(--muted); }
 
   .vuoto { color: var(--muted); font-family: var(--mono); font-size: 13px; padding: 40px 0; text-align: center; line-height: 1.7; }
@@ -95,7 +108,20 @@
 <script>
 const $ = s => document.querySelector(s);
 const player = $("#player");
-let DATI = null, giorno = 0, sezione = "tutte", inRiproduzione = null;
+let DATI = null, giorno = 0, sezione = "tutte", inRiproduzione = null, CANALE = null;
+// "Non mi piace": salvati sul telefono/Mac e mandati a GitHub via ntfy
+const scartate = new Set(JSON.parse(localStorage.getItem("radar_scartate") || "[]"));
+const appenaScartate = new Set();  // mostrate con "Annulla" finché non cambi pagina
+const salvaScartate = () => localStorage.setItem("radar_scartate", JSON.stringify([...scartate]));
+// "Mi piace": salvati qui e mandati a GitHub; diventano la playlist e il radar segue quegli artisti
+const piaciute = new Map(JSON.parse(localStorage.getItem("radar_piaciute") || "[]"));
+const salvaPiaciute = () => localStorage.setItem("radar_piaciute", JSON.stringify([...piaciute]));
+let vista = location.hash === "#playlist" ? "playlist" : "uscite";
+fetch("config.json").then(r => r.json()).then(c => CANALE = c.voti).catch(() => {});
+function inviaVoto(dato) {
+  if (!CANALE) return;
+  fetch("https://ntfy.sh/" + CANALE, { method: "POST", body: JSON.stringify(dato) }).catch(() => {});
+}
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nomeGiorno = (iso, i) => {
@@ -107,7 +133,10 @@ const nomeGiorno = (iso, i) => {
 };
 const fanTxt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","") + "M" : n >= 1e3 ? Math.round(n/1e3) + "k" : n;
 
-fetch("data.json?" + Date.now()).then(r => r.json()).then(d => { DATI = d; disegna(); })
+fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
+    DATI = d; (d.nascosti || []).forEach(id => scartate.add(id));
+    (d.piaciuti || []).forEach(x => { if (!piaciute.has(x.id)) piaciute.set(x.id, x); });
+    salvaPiaciute(); disegna(); })
   .catch(() => { $("#lista").innerHTML = '<div class="vuoto">Non riesco a caricare i dati.<br>Riprova tra poco.</div>'; });
 
 function disegna() {
@@ -115,10 +144,12 @@ function disegna() {
   const agg = new Date(DATI.aggiornato);
   $("#agg").textContent = "agg. " + agg.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-  $("#giorni").innerHTML = DATI.giorni.map((x, i) =>
-    `<button class="chip" aria-pressed="${i === giorno}" data-g="${i}">${nomeGiorno(x.data, i)}<span class="n">${x.uscite.length}</span></button>`).join("");
+  $("#giorni").innerHTML = `<button class="chip pl" aria-pressed="${vista === "playlist"}" data-pl="1">♥ Playlist<span class="n">${piaciute.size}</span></button>` +
+    DATI.giorni.map((x, i) =>
+    `<button class="chip" aria-pressed="${vista === "uscite" && i === giorno}" data-g="${i}">${nomeGiorno(x.data, i)}<span class="n">${x.uscite.length}</span></button>`).join("");
+  if (vista === "playlist") { $("#sezioni").innerHTML = ""; return disegnaPlaylist(); }
 
-  const uscite = g ? g.uscite : [];
+  const uscite = (g ? g.uscite : []).filter(u => !scartate.has(u.id) || appenaScartate.has(u.id));
   const conta = k => uscite.filter(u => u.sez === k).length;
   const tabs = [["tutte", "Tutte", uscite.length], ...Object.entries(DATI.sezioni).map(([k, v]) => [k, v, conta(k)])];
   $("#sezioni").innerHTML = tabs.map(([k, v, n]) =>
@@ -136,13 +167,40 @@ function disegna() {
     (chicche.length ? `<h2><b>Chicche di nicchia</b> ${chicche.length}</h2>` + chicche.map(card).join("") : "");
 }
 
+function righePlaylist(soloSettimana) {
+  const limite = Date.now() / 1000 - 7 * 86400;
+  return [...piaciute.values()].sort((a, b) => (b.quando || 0) - (a.quando || 0))
+    .filter(x => !soloSettimana || (x.quando || 0) >= limite);
+}
+function disegnaPlaylist() {
+  const tutte = righePlaylist(false), sett = righePlaylist(true);
+  if (!tutte.length) {
+    $("#lista").innerHTML = '<div class="vuoto">Ancora nessun ♥.<br>Premi ♥ sui pezzi che ti piacciono:<br>finiscono qui e il radar segue quegli artisti.</div>';
+    return;
+  }
+  const riga = x => `<div class="pl-riga"><span>${esc(x.artista)} – ${esc(x.brano)}</span><small>${x.quando ? new Date(x.quando * 1000).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : ""}</small></div>`;
+  $("#lista").innerHTML = `
+    <h2><b>La tua playlist</b> ${tutte.length}</h2>
+    <p class="spiega">Per metterla su Spotify: 1) tocca "Copia" 2) apri TuneMyMusic 3) scegli "Testo libero / Free text" e incolla 4) scegli Spotify come destinazione.</p>
+    <div class="pl-azioni">
+      <button class="btn si on" data-copia="sett">Copia settimana (${sett.length})</button>
+      <button class="btn si" data-copia="tutte">Copia tutte (${tutte.length})</button>
+      <a class="btn sp" href="https://www.tunemymusic.com/it/transfer" target="_blank" rel="noopener">Apri TuneMyMusic</a>
+    </div>
+    ${sett.length ? `<h2><b>Questa settimana</b> ${sett.length}</h2>` + sett.map(riga).join("") : ""}
+    ${tutte.length > sett.length ? `<h2><b>Prima</b> ${tutte.length - sett.length}</h2>` + tutte.filter(x => !sett.includes(x)).map(riga).join("") : ""}`;
+}
+
 function card(u) {
+  if (scartate.has(u.id)) return `<div class="scartata"><span>✕ ${esc(u.artista)} — non ti piace</span><button data-annulla="${esc(u.id)}">Annulla</button></div>`;
   const tags = [];
   if (u.preferito) tags.push('<span class="tag pref">già nei tuoi preferiti</span>');
   if (u.sez === "scoperte" && u.da) tags.push(`<span class="tag">vicino a ${esc(DATI.sezioni[u.da] || "")}</span>`);
   if (sezione === "tutte" && u.sez !== "scoperte") tags.push(`<span class="tag">${esc(DATI.sezioni[u.sez])}</span>`);
   if (u.fonte === "MusicBrainz") tags.push('<span class="tag">MusicBrainz</span>');
   if (u.altre) tags.push(`<span class="tag">+${u.altre} altre uscite</span>`);
+  const generi = (u.tags || []).length ? `<div class="generi">${esc(u.tags.join(" · "))}</div>` : "";
+  const cuore = piaciute.has(u.id);
   const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", u.etichetta, u.fan ? fanTxt(u.fan) + " fan" : ""].filter(Boolean).join(" · ");
   const cover = u.cover ? `<img class="cover" src="${esc(u.cover)}" alt="" loading="lazy">` : '<div class="cover">no cover</div>';
   const play = u.traccia
@@ -156,6 +214,7 @@ function card(u) {
       <div class="art">${esc(u.artista)}</div>
       <div class="tit">${esc(u.titolo)}</div>
       <div class="meta">${esc(meta)}</div>
+      ${generi}
       <div>${tags.join("")}</div>
       <div class="voto">voto <i><b style="width:${u.voto}%"></b></i> ${u.voto}</div>
       <div class="azioni">
@@ -163,6 +222,8 @@ function card(u) {
         <a class="btn sp" href="${esc(u.link.spotify)}" target="_blank" rel="noopener">Spotify</a>
         <a class="btn alt" href="${esc(u.link.youtube)}" target="_blank" rel="noopener">YouTube</a>
         ${altro}
+        <button class="btn si ${cuore ? "on" : ""}" data-si="${esc(u.id)}" aria-label="Mi piace">${cuore ? "♥" : "♡"}</button>
+        <button class="btn no" data-no="${esc(u.id)}" aria-label="Non mi piace">✕</button>
       </div>
       ${u.traccia && u.brani > 1 ? `<div class="brano">anteprima: ${esc(u.traccia.titolo)}</div>` : ""}
     </div>
@@ -190,8 +251,49 @@ function stop() {
 
 document.addEventListener("click", async e => {
   const g = e.target.closest("[data-g]"), s = e.target.closest("[data-s]"), p = e.target.closest(".btn.play");
+  const no = e.target.closest("[data-no]"), annulla = e.target.closest("[data-annulla]");
+  const si = e.target.closest("[data-si]"), pl = e.target.closest("[data-pl]"), copia = e.target.closest("[data-copia]");
+  if (g || s) appenaScartate.clear();
+  if (pl) { vista = "playlist"; history.replaceState(null, "", "#playlist"); stop(); disegna(); scrollTo(0, 0); return; }
+  if (g) { vista = "uscite"; history.replaceState(null, "", location.pathname); }
+  if (copia) {
+    const testo = righePlaylist(copia.dataset.copia === "sett").map(x => `${x.artista} - ${x.brano}`).join("\n");
+    navigator.clipboard.writeText(testo).then(() => { const t = copia.textContent; copia.textContent = "Copiata ✓"; setTimeout(() => copia.textContent = t, 1500); });
+    return;
+  }
+  if (si) {
+    const id = si.dataset.si;
+    const u = DATI.giorni.flatMap(x => x.uscite).find(x => x.id === id);
+    if (!u) return;
+    if (piaciute.has(id)) {
+      piaciute.delete(id);
+      inviaVoto({ azione: "annulla", tipo: "si", id });
+    } else {
+      const brano = u.traccia ? u.traccia.titolo : u.titolo;
+      piaciute.set(id, { id, artista: u.artista, brano, quando: Math.floor(Date.now() / 1000) });
+      inviaVoto({ azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
+                  da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano });
+    }
+    salvaPiaciute(); disegna(); return;
+  }
   if (g) { giorno = +g.dataset.g; stop(); disegna(); scrollTo(0, 0); }
   if (s) { sezione = s.dataset.s; stop(); disegna(); scrollTo(0, 0); }
+  if (no || annulla) {
+    const id = (no || annulla).dataset.no || (no || annulla).dataset.annulla;
+    const u = DATI.giorni.flatMap(x => x.uscite).find(x => x.id === id);
+    if (!u) return;
+    if (no) {
+      if (inRiproduzione && u.traccia && String(u.traccia.id) === inRiproduzione) stop();
+      scartate.add(id); appenaScartate.add(id);
+      inviaVoto({ azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
+                  sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo });
+      if (piaciute.delete(id)) { inviaVoto({ azione: "annulla", tipo: "si", id }); salvaPiaciute(); }
+    } else {
+      scartate.delete(id); appenaScartate.delete(id);
+      inviaVoto({ azione: "annulla", tipo: "no", id });
+    }
+    salvaScartate(); disegna();
+  }
   if (p) {
     const id = p.dataset.t;
     if (inRiproduzione === id) { stop(); return; }

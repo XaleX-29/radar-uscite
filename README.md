@@ -8,6 +8,15 @@ Ogni mattina (06:30) GitHub fa girare `radar.py`, che:
 
 La pagina `docs/index.html` è l'app: si apre dal telefono e dal Mac.
 
+## Voti ✕ / ♥
+- Nella pagina: ♡ = mi piace, ✕ = non mi piace. I voti vanno su ntfy (canale in `docs/config.json`).
+- `raccogli_voti.py` li salva in `cache/voti.json` (GitHub lo lancia ogni 3 ore, `.github/workflows/voti.yml`).
+- Il radar: blocca gli artisti con ✕, segue quelli con ♥, alza/abbassa il voto ai loro "fratelli", generi e tag.
+- ♥ Playlist nella pagina: lista da copiare su TuneMyMusic. Notifica ogni domenica.
+
+## Last.fm
+Chiave gratuita nel secret `LASTFM_KEY` (`gh secret set LASTFM_KEY -R XaleX-29/radar-uscite`). Senza chiave il radar funziona lo stesso.
+
 ## File
 - `radar.py` — il programma che cerca le uscite.
 - `prepara_semi.py` — rifà `seeds.json` (artisti di partenza) dai Liked Songs. Lancialo se aggiorni `Liked_Songs.csv`.
