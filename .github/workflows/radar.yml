@@ -3,7 +3,11 @@ name: Radar ogni mattina
 on:
   schedule:
     - cron: "30 5 * * *"   # 06:30 in Italia (ora solare), 07:30 con l'ora legale
-  workflow_dispatch: {}     # tasto "Run workflow" per lanciarlo a mano
+  workflow_dispatch:        # tasto "Run workflow" per lanciarlo a mano
+    inputs:
+      giorni:
+        description: "Quanti giorni indietro guardare"
+        default: "2"
 
 permissions:
   contents: write
@@ -25,7 +29,7 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           PAGINA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: python radar.py
+        run: python radar.py --giorni ${{ inputs.giorni || '2' }}
       - name: Salva i risultati
         run: |
           git config user.name "radar-bot"

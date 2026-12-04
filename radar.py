@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
+VERSIONE_POOL = 2  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
@@ -52,7 +53,13 @@ TAG_MB = {  # tag MusicBrainz -> sezione
     "industrial": "dark_club", "hard techno": "dark_club", "hardgroove": "dark_club",
     "industrial techno": "dark_club", "witch house": "rap_scuro", "trap metal": "rap_scuro",
     "horrorcore": "rap_scuro", "cloud rap": "rap_scuro", "italian trap": "trap_it",
-    "trap italiana": "trap_it", "italian hip hop": "trap_it",
+    "trap italiana": "trap_it", "italian hip hop": "trap_it", "italian rap": "trap_it",
+    "drill": "rap_scuro", "uk drill": "rap_scuro", "phonk": "rap_scuro", "rage": "rap_scuro",
+    "emo rap": "rap_scuro", "deutschrap": "rap_scuro", "memphis rap": "rap_scuro",
+    "breakcore": "hyperpop", "jersey club": "hyperpop", "pluggnb": "hyperpop", "electroclash": "hyperpop",
+    "post-punk": "dark_club", "synth-punk": "dark_club", "minimal wave": "dark_club",
+    "techno": "dark_club", "hardstyle": "dark_club", "gabber": "dark_club", "hardcore techno": "dark_club",
+    "schranz": "dark_club", "hard trance": "dark_club", "aggrotech": "dark_club", "dark electro": "dark_club",
 }
 
 # ---------------------------------------------------------------- rete
@@ -126,7 +133,7 @@ def costruisci_pool():
     print(f"  livello 0: {len(pool)} artisti")
 
     def simili(k):
-        return k, (dz(f"artist/{k}/related", limit=10) or {}).get("data", [])
+        return k, (dz(f"artist/{k}/related", limit=20) or {}).get("data", [])
 
     liv0 = [k for k, v in pool.items() if v["livello"] == 0]
     with ThreadPoolExecutor(6) as ex:
@@ -142,20 +149,20 @@ def costruisci_pool():
     # Parto da un campione a rotazione (cambia ogni settimana) per restare veloce.
     import random
     random.seed(dt.date.today().isocalendar()[1])
-    campione = random.sample(nuovi1, min(len(nuovi1), 350))
+    campione = random.sample(nuovi1, min(len(nuovi1), 1200))
     with ThreadPoolExecutor(6) as ex:
         ris2 = list(ex.map(simili, campione))
     n2 = 0
     for k, rel in ris2:
-        for a in rel[:5]:
-            if n2 >= 1200:
+        for a in rel[:8]:
+            if n2 >= 4000:
                 break
             if 300 <= a.get("nb_fan", 0) <= 400_000 and aggiungi(a, "scoperte", 2):
                 pool[str(a["id"])]["da"] = pool[k]["sez"]
                 n2 += 1
     print(f"  livello 2 (scoperte): {n2} artisti")
     POOL.parent.mkdir(exist_ok=True)
-    POOL.write_text(json.dumps({"creato": dt.date.today().isoformat(), "artisti": pool},
+    POOL.write_text(json.dumps({"creato": dt.date.today().isoformat(), "versione": VERSIONE_POOL, "artisti": pool},
                                ensure_ascii=False), encoding="utf-8")
     return pool
 
@@ -164,7 +171,7 @@ def carica_pool():
     if POOL.exists():
         d = json.loads(POOL.read_text(encoding="utf-8"))
         eta = (dt.date.today() - dt.date.fromisoformat(d["creato"])).days
-        if eta < 7:
+        if eta < 7 and d.get("versione") == VERSIONE_POOL:
             return d["artisti"]
     print("Ricostruisco il pool di artisti (una volta a settimana)...")
     return costruisci_pool()
