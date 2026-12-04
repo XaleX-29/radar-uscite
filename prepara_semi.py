@@ -2,7 +2,7 @@
 Si lancia solo sul Mac, quando cambiano i brani preferiti:
     python3 prepara_semi.py
 """
-import csv, json, pathlib, re
+import csv, json, pathlib, re, time, urllib.request
 
 QUI = pathlib.Path(__file__).parent
 PLAYLIST = pathlib.Path.home() / "Documents/Progetti/spotify_playlists"
@@ -28,24 +28,50 @@ FILE_PLAYLIST = {
     "06_cortocircuito_v2.txt": "hyperpop",
 }
 
-semi = {k: set() for k in SEZIONI}
+def norm(x):
+    return re.sub(r"[^a-z0-9]", "", x.lower())
+
+
+_cache = {}
+def artisti_da_isrc(isrc):
+    """Dal codice ISRC della canzone, Deezer dà gli artisti ESATTI: {nome normalizzato: id}."""
+    if not isrc or isrc in _cache:
+        return _cache.get(isrc, {})
+    time.sleep(0.13)
+    try:
+        req = urllib.request.Request(f"https://api.deezer.com/track/isrc:{isrc}",
+                                     headers={"User-Agent": "RadarUscite/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        d = {}
+    trovati = {}
+    for c in (d.get("contributors") or []) + ([d["artist"]] if d.get("artist") else []):
+        trovati[norm(c["name"])] = c["id"]
+    _cache[isrc] = trovati
+    return trovati
+
+
+semi = {k: {} for k in SEZIONI}  # sezione -> {nome: id Deezer o None}
 for r in csv.DictReader(open(PLAYLIST / "Liked_Songs.csv", encoding="utf-8-sig")):
     generi = {g.strip() for g in r["Genres"].split(",")}
+    esatti = artisti_da_isrc(r.get("ISRC", ""))
     for artista in [a.strip() for a in r["Artist Name(s)"].split(";")][:3]:
-        if artista in A_MANO:
-            semi[A_MANO[artista]].add(artista)
-            continue
-        for sez, chiavi in SEZIONI.items():
-            if generi & set(chiavi):
-                semi[sez].add(artista)
-                break
+        sez = A_MANO.get(artista) or next((k for k, chiavi in SEZIONI.items() if generi & set(chiavi)), None)
+        if sez:
+            idd = esatti.get(norm(artista))
+            if idd or artista not in semi[sez]:
+                semi[sez][artista] = idd
 for nome, sez in FILE_PLAYLIST.items():
     f = PLAYLIST / nome
     if f.exists():
         for riga in f.read_text(encoding="utf-8").splitlines():
             if " - " in riga:
-                semi[sez].add(re.split(r"\s+(feat\.|ft\.|&|,)\s+", riga.split(" - ")[0])[0].strip())
+                nome = re.split(r"\s+(feat\.|ft\.|&|,)\s+", riga.split(" - ")[0])[0].strip()
+                semi[sez].setdefault(nome, None)
 
-out = {k: sorted(v, key=str.lower) for k, v in semi.items()}
+# formato: {sezione: [[nome, id_deezer_o_null], ...]}
+out = {k: sorted(([n, i] for n, i in v.items()), key=lambda x: x[0].lower()) for k, v in semi.items()}
 (QUI / "seeds.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 print({k: len(v) for k, v in out.items()})
+print("con id esatto:", sum(1 for v in out.values() for _, i in v if i), "su", sum(len(v) for v in out.values()))

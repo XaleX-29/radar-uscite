@@ -22,7 +22,7 @@ from raccogli_voti import carica_voti
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
-VERSIONE_POOL = 4  # cambiala per forzare la ricostruzione
+VERSIONE_POOL = 5  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
@@ -188,12 +188,16 @@ def norm(s):
 
 
 # ---------------------------------------------------------------- pool di artisti
-def trova_artista(nome):
-    d = dz("search/artist", q=nome, limit=5)
-    for a in (d or {}).get("data", []):
-        if norm(a["name"]) == norm(nome):
+def trova_artista(nome, idd=None):
+    """Artista su Deezer. Con l'id (preso dal codice ISRC della canzone) è esatto;
+    solo col nome, tra gli omonimi prendo quello con più fan."""
+    if idd:
+        a = dz(f"artist/{idd}")
+        if a and a.get("id"):
             return a
-    return None
+    d = dz("search/artist", q=nome, limit=10)
+    uguali = [a for a in (d or {}).get("data", []) if norm(a["name"]) == norm(nome)]
+    return max(uguali, key=lambda a: a.get("nb_fan", 0)) if uguali else None
 
 
 def costruisci_pool():
@@ -210,9 +214,10 @@ def costruisci_pool():
         pool[k] = {"nome": a["name"], "sez": sez, "livello": livello, "fan": a.get("nb_fan", 0), "padre": padre}
         return True
 
-    lista = [(n, s) for s, nomi in semi.items() for n in nomi]
+    # seeds.json: {sezione: [[nome, id_deezer_o_null], ...]} (vecchio formato: solo nomi)
+    lista = [((v, None) if isinstance(v, str) else tuple(v), sez) for sez, voci in semi.items() for v in voci]
     with ThreadPoolExecutor(6) as ex:
-        trovati = list(ex.map(lambda x: (trova_artista(x[0]), x[1]), lista))
+        trovati = list(ex.map(lambda x: (trova_artista(*x[0]), x[1]), lista))
     for a, sez in trovati:
         if a:
             aggiungi(a, sez, 0)

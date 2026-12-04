@@ -71,6 +71,7 @@
   .btn.play.on { background: var(--acid); color: #000; }
   .btn.sp { border-color: #1ed760; color: #1ed760; }
   .btn.alt { color: var(--muted); }
+  .btn.sc { border-color: #ff5500; color: #ff5500; }
   .btn.no { border-color: var(--hot); color: var(--hot); }
   .btn.si { border-color: #ff4fa3; color: #ff4fa3; margin-left: auto; }
   .btn.si.on { background: #ff4fa3; color: #000; }
@@ -223,6 +224,7 @@ function card(u) {
         ${play}
         <a class="btn sp" href="${esc(u.link.spotify)}" target="_blank" rel="noopener">Spotify</a>
         <a class="btn alt" href="${esc(u.link.youtube)}" target="_blank" rel="noopener">YouTube</a>
+        <a class="btn sc" href="https://soundcloud.com/search/people?q=${encodeURIComponent(u.artista)}" target="_blank" rel="noopener">SoundCloud</a>
         ${altro}
         <button class="btn si ${cuore ? "on" : ""}" data-si="${esc(u.id)}" aria-label="Mi piace">${cuore ? "♥" : "♡"}</button>
         <button class="btn no" data-no="${esc(u.id)}" aria-label="Non mi piace">✕</button>

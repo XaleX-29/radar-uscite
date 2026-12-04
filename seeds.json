@@ -1,371 +1,1448 @@
 {
  "trap_it": [
-  "18K",
-  "22simba",
-  "2nd Roof",
-  "333 Mob",
-  "4997",
-  "85Prod",
-  "Achille Lauro",
-  "Andry The Hitmaker",
-  "ARIETE",
-  "Artie 5ive",
-  "AVA",
-  "BLANCO",
-  "Blue Virus",
-  "Bresh",
-  "CanovA",
-  "Capo Plaza",
-  "centomilacarie",
-  "Chakra",
-  "Charlie Charles",
-  "Chris Nolan",
-  "Clamö",
-  "Coez",
-  "Crookers",
-  "d/rose",
-  "Dahel",
-  "Diss Gacha",
-  "Drast",
-  "Drillionaire",
-  "Ed Mars",
-  "Ele A",
-  "EMMA",
-  "En?gma",
-  "Ernia",
-  "Finesse",
-  "Fiore Akamono",
-  "Frah Quintale",
-  "Frenetik&Orang3",
-  "Fritu",
-  "G.bit",
-  "G.Mineiro",
-  "Gazzelle",
-  "Gemitaiz",
-  "Ghali",
-  "Glocky",
-  "Greg Willen",
-  "IDK",
-  "Il Tre",
-  "Irama",
-  "Izi",
-  "Jesto",
-  "Kermit",
-  "Ketama126",
-  "Kid Yugi",
-  "KIID",
-  "Ksub",
-  "Kuremino",
-  "Leon Faun",
-  "lowlow",
-  "Lubi",
-  "MACE",
-  "Macello",
-  "Madame",
-  "Marco Mengoni",
-  "Marracash",
-  "Maska",
-  "Massimo Pericolo",
-  "Mike Defunto",
-  "Mike Lennon",
-  "Mostro",
-  "Mr. Monkey",
-  "Nashley",
-  "NASKA",
-  "nayt",
-  "Nerissima Serpe",
-  "Nic Sarno",
-  "NICOL",
-  "Night Skinny",
-  "Nitro",
-  "Noyz Narcos",
-  "Over Lapa",
-  "Paky",
-  "Papa V",
-  "Pitta",
-  "Plant",
-  "prima stanza a destra",
-  "PSICOLOGI",
-  "Radical",
-  "Rizzo",
-  "Rkomi",
-  "Rooler",
-  "Rosa Chemical",
-  "RRARI DAL TACCO",
-  "Sadturs",
-  "Sala",
-  "Sally Cruz",
-  "Salmo",
-  "Samurai Jay",
-  "SCAR",
-  "Sfera Ebbasta",
-  "Shari",
-  "Shiva",
-  "SHUNE",
-  "Sick Budd",
-  "Sick Luke",
-  "Silent Bob",
-  "Simba La Rue",
-  "Simone Panetti",
-  "Sine",
-  "Skioffi",
-  "Taxi B",
-  "Tedua",
-  "tha Supreme",
-  "Tony Boy",
-  "Tutti Fenomeni",
-  "TY1",
-  "Vegas Jones",
-  "Visino Bianco",
-  "yungest Moonstar"
+  [
+   "18K",
+   377572
+  ],
+  [
+   "22simba",
+   118400872
+  ],
+  [
+   "2nd Roof",
+   2880751
+  ],
+  [
+   "333 Mob",
+   11865391
+  ],
+  [
+   "4997",
+   64417232
+  ],
+  [
+   "85Prod",
+   147725592
+  ],
+  [
+   "Achille Lauro",
+   598070
+  ],
+  [
+   "Andry The Hitmaker",
+   11223544
+  ],
+  [
+   "ARIETE",
+   13963861
+  ],
+  [
+   "Artie 5ive",
+   63923922
+  ],
+  [
+   "AVA",
+   409588
+  ],
+  [
+   "BLANCO",
+   144139182
+  ],
+  [
+   "Blue Virus",
+   5263135
+  ],
+  [
+   "Bresh",
+   10666537
+  ],
+  [
+   "CanovA",
+   5480069
+  ],
+  [
+   "Capo Plaza",
+   9375398
+  ],
+  [
+   "centomilacarie",
+   166211177
+  ],
+  [
+   "Chakra",
+   111420
+  ],
+  [
+   "Charlie Charles",
+   4027762
+  ],
+  [
+   "Chris Nolan",
+   5198007
+  ],
+  [
+   "Clamö",
+   null
+  ],
+  [
+   "Coez",
+   5061189
+  ],
+  [
+   "Crookers",
+   54619
+  ],
+  [
+   "d/rose",
+   59673642
+  ],
+  [
+   "Dahel",
+   9155038
+  ],
+  [
+   "Diss Gacha",
+   60156142
+  ],
+  [
+   "Drast",
+   14852359
+  ],
+  [
+   "Drillionaire",
+   14718505
+  ],
+  [
+   "Ed Mars",
+   74694952
+  ],
+  [
+   "Ele A",
+   9977802
+  ],
+  [
+   "EMMA",
+   56640
+  ],
+  [
+   "En?gma",
+   4727997
+  ],
+  [
+   "Ernia",
+   11060196
+  ],
+  [
+   "Finesse",
+   450323
+  ],
+  [
+   "Fiore Akamono",
+   207637057
+  ],
+  [
+   "Frah Quintale",
+   10190528
+  ],
+  [
+   "Frenetik&Orang3",
+   13750719
+  ],
+  [
+   "Fritu",
+   247606622
+  ],
+  [
+   "G.bit",
+   14639955
+  ],
+  [
+   "G.Mineiro",
+   143166712
+  ],
+  [
+   "Gazzelle",
+   11503771
+  ],
+  [
+   "Gemitaiz",
+   4901462
+  ],
+  [
+   "Ghali",
+   2577251
+  ],
+  [
+   "Glocky",
+   13972499
+  ],
+  [
+   "Greg Willen",
+   14274635
+  ],
+  [
+   "IDK",
+   987312
+  ],
+  [
+   "Il Tre",
+   9533636
+  ],
+  [
+   "Irama",
+   9373892
+  ],
+  [
+   "Izi",
+   4677848
+  ],
+  [
+   "Jesto",
+   206133
+  ],
+  [
+   "Kermit",
+   533743
+  ],
+  [
+   "Ketama126",
+   8586004
+  ],
+  [
+   "Kid Yugi",
+   139795852
+  ],
+  [
+   "KIID",
+   7392700
+  ],
+  [
+   "Ksub",
+   155761232
+  ],
+  [
+   "Kuremino",
+   165008907
+  ],
+  [
+   "Leon Faun",
+   54513262
+  ],
+  [
+   "lowlow",
+   5437988
+  ],
+  [
+   "Lubi",
+   13695505
+  ],
+  [
+   "MACE",
+   81114
+  ],
+  [
+   "Macello",
+   15337093
+  ],
+  [
+   "Madame",
+   57573792
+  ],
+  [
+   "Marco Mengoni",
+   390032
+  ],
+  [
+   "Marracash",
+   75618
+  ],
+  [
+   "Maska",
+   120777982
+  ],
+  [
+   "Massimo Pericolo",
+   13440671
+  ],
+  [
+   "Mike Defunto",
+   63707982
+  ],
+  [
+   "Mike Lennon",
+   646340
+  ],
+  [
+   "Mostro",
+   331727
+  ],
+  [
+   "Mr. Monkey",
+   6620294
+  ],
+  [
+   "Nashley",
+   12174992
+  ],
+  [
+   "NASKA",
+   13206901
+  ],
+  [
+   "nayt",
+   1310298
+  ],
+  [
+   "Nerissima Serpe",
+   52688752
+  ],
+  [
+   "Nic Sarno",
+   469649
+  ],
+  [
+   "NICOL",
+   115028
+  ],
+  [
+   "Night Skinny",
+   4328078
+  ],
+  [
+   "Nitro",
+   176639
+  ],
+  [
+   "Noyz Narcos",
+   69820
+  ],
+  [
+   "Over Lapa",
+   131646792
+  ],
+  [
+   "Paky",
+   4808137
+  ],
+  [
+   "Papa V",
+   85051272
+  ],
+  [
+   "Pitta",
+   1195357
+  ],
+  [
+   "Plant",
+   304302181
+  ],
+  [
+   "prima stanza a destra",
+   222565815
+  ],
+  [
+   "PSICOLOGI",
+   61128502
+  ],
+  [
+   "Radical",
+   1262390
+  ],
+  [
+   "Rizzo",
+   434356
+  ],
+  [
+   "Rkomi",
+   10666535
+  ],
+  [
+   "Rooler",
+   7812700
+  ],
+  [
+   "Rosa Chemical",
+   60822372
+  ],
+  [
+   "RRARI DAL TACCO",
+   166265917
+  ],
+  [
+   "Sadturs",
+   51599002
+  ],
+  [
+   "Sala",
+   1199715
+  ],
+  [
+   "Sally Cruz",
+   173356567
+  ],
+  [
+   "Salmo",
+   1155242
+  ],
+  [
+   "Samurai Jay",
+   13761619
+  ],
+  [
+   "SCAR",
+   178365
+  ],
+  [
+   "Sfera Ebbasta",
+   7371074
+  ],
+  [
+   "Shari",
+   430346911
+  ],
+  [
+   "Shiva",
+   2936
+  ],
+  [
+   "SHUNE",
+   12264544
+  ],
+  [
+   "Sick Budd",
+   12914925
+  ],
+  [
+   "Sick Luke",
+   5502481
+  ],
+  [
+   "Silent Bob",
+   864178
+  ],
+  [
+   "Simba La Rue",
+   90044592
+  ],
+  [
+   "Simone Panetti",
+   136334362
+  ],
+  [
+   "Sine",
+   431354401
+  ],
+  [
+   "Skioffi",
+   13544707
+  ],
+  [
+   "Taxi B",
+   59570592
+  ],
+  [
+   "Tedua",
+   10666539
+  ],
+  [
+   "tha Supreme",
+   11621109
+  ],
+  [
+   "Tony Boy",
+   3501141
+  ],
+  [
+   "Tutti Fenomeni",
+   13722661
+  ],
+  [
+   "TY1",
+   8321708
+  ],
+  [
+   "Vegas Jones",
+   7165296
+  ],
+  [
+   "Visino Bianco",
+   301400491
+  ],
+  [
+   "yungest Moonstar",
+   116462262
+  ]
  ],
  "rap_scuro": [
-  "$OHO BANI",
-  "7777 の天使",
-  "7xvn",
-  "9mice",
-  "Bill $Aber",
-  "Bladee",
-  "Bones",
-  "Brennan Savage",
-  "Bring Me The Horizon",
-  "Broken Flow",
-  "Burgos",
-  "Central Cee",
-  "che",
-  "Chief Keef",
-  "City Morgue",
-  "CORPSE",
-  "Craig Xen",
-  "Destroy Lonely",
-  "Ecco2k",
-  "Ericson",
-  "Fragrance",
-  "Freddie Dredd",
-  "Freeze Corleone",
-  "Ghostemane",
-  "gizmo",
-  "Haarper",
-  "Herbert Grönemeyer",
-  "Heronwater",
-  "Holy Other",
-  "HOLY PRIEST",
-  "iamjakehill",
-  "IC3PEAK",
-  "JBS",
-  "Joey Valence",
-  "Josh A",
-  "JPEGMAFIA",
-  "Kai Angel",
-  "Kamiyada",
-  "Ken Carson",
-  "Killstation",
-  "Kordhell",
-  "Lil Peep",
-  "Lil Uzi Vert",
-  "Linkin Park",
-  "Lorn",
-  "Luv Resval",
-  "MilleniumKid",
-  "Mr.Kitty",
-  "Nascar Aloe",
-  "Nettspend",
-  "Night Lovell",
-  "Nike Helena",
-  "OmenXiii",
-  "OsamaSon",
-  "Parv0",
-  "Pop Smoke",
-  "PRXJEK",
-  "Rico Nasty",
-  "Scarlxrd",
-  "SCH",
-  "Sematary",
-  "Shakewell",
-  "Sixthells",
-  "Ski Aggu",
-  "Ski Mask the Slump God",
-  "SlumpthinIdle",
-  "Thaiboy Digital",
-  "The Boy The G",
-  "Travis Scott",
-  "Trippie Redd",
-  "UFO361",
-  "Violent Vickie",
-  "Xavier Wulf",
-  "XXXTENTACION",
-  "Yeat",
-  "YTD",
-  "Yung Lean",
-  "ZillaKami"
+  [
+   "$OHO BANI",
+   65478462
+  ],
+  [
+   "7777 の天使",
+   79659282
+  ],
+  [
+   "7xvn",
+   14921607
+  ],
+  [
+   "9mice",
+   null
+  ],
+  [
+   "Bill $Aber",
+   12458060
+  ],
+  [
+   "Bladee",
+   null
+  ],
+  [
+   "Bones",
+   null
+  ],
+  [
+   "Brennan Savage",
+   null
+  ],
+  [
+   "Bring Me The Horizon",
+   12874
+  ],
+  [
+   "Broken Flow",
+   81955772
+  ],
+  [
+   "Burgos",
+   null
+  ],
+  [
+   "Central Cee",
+   null
+  ],
+  [
+   "che",
+   null
+  ],
+  [
+   "Chief Keef",
+   null
+  ],
+  [
+   "City Morgue",
+   null
+  ],
+  [
+   "CORPSE",
+   112133452
+  ],
+  [
+   "Craig Xen",
+   null
+  ],
+  [
+   "Destroy Lonely",
+   null
+  ],
+  [
+   "Ecco2k",
+   null
+  ],
+  [
+   "Ericson",
+   4708830
+  ],
+  [
+   "Fragrance",
+   15175619
+  ],
+  [
+   "Freddie Dredd",
+   null
+  ],
+  [
+   "Freeze Corleone",
+   null
+  ],
+  [
+   "Ghostemane",
+   7150049
+  ],
+  [
+   "gizmo",
+   351710
+  ],
+  [
+   "Haarper",
+   null
+  ],
+  [
+   "Herbert Grönemeyer",
+   4568
+  ],
+  [
+   "Heronwater",
+   null
+  ],
+  [
+   "Holy Other",
+   1623788
+  ],
+  [
+   "HOLY PRIEST",
+   4139900
+  ],
+  [
+   "iamjakehill",
+   11037846
+  ],
+  [
+   "IC3PEAK",
+   5578492
+  ],
+  [
+   "JBS",
+   1387124
+  ],
+  [
+   "Joey Valence",
+   null
+  ],
+  [
+   "Josh A",
+   5422795
+  ],
+  [
+   "JPEGMAFIA",
+   null
+  ],
+  [
+   "Kai Angel",
+   null
+  ],
+  [
+   "Kamiyada",
+   null
+  ],
+  [
+   "Ken Carson",
+   null
+  ],
+  [
+   "Killstation",
+   11255838
+  ],
+  [
+   "Kordhell",
+   null
+  ],
+  [
+   "Lil Peep",
+   11420468
+  ],
+  [
+   "Lil Uzi Vert",
+   null
+  ],
+  [
+   "Linkin Park",
+   92
+  ],
+  [
+   "Lorn",
+   394171
+  ],
+  [
+   "Luv Resval",
+   null
+  ],
+  [
+   "MilleniumKid",
+   155918672
+  ],
+  [
+   "Mr.Kitty",
+   582038
+  ],
+  [
+   "Nascar Aloe",
+   null
+  ],
+  [
+   "Nettspend",
+   null
+  ],
+  [
+   "Night Lovell",
+   null
+  ],
+  [
+   "Nike Helena",
+   98147092
+  ],
+  [
+   "OmenXiii",
+   null
+  ],
+  [
+   "OsamaSon",
+   null
+  ],
+  [
+   "Parv0",
+   52523672
+  ],
+  [
+   "Pop Smoke",
+   null
+  ],
+  [
+   "PRXJEK",
+   null
+  ],
+  [
+   "Rico Nasty",
+   null
+  ],
+  [
+   "Scarlxrd",
+   10541089
+  ],
+  [
+   "SCH",
+   null
+  ],
+  [
+   "Sematary",
+   null
+  ],
+  [
+   "Shakewell",
+   null
+  ],
+  [
+   "Sixthells",
+   51837872
+  ],
+  [
+   "Ski Aggu",
+   112144802
+  ],
+  [
+   "Ski Mask the Slump God",
+   null
+  ],
+  [
+   "SlumpthinIdle",
+   58958852
+  ],
+  [
+   "Thaiboy Digital",
+   null
+  ],
+  [
+   "The Boy The G",
+   181860537
+  ],
+  [
+   "Travis Scott",
+   null
+  ],
+  [
+   "Trippie Redd",
+   null
+  ],
+  [
+   "UFO361",
+   null
+  ],
+  [
+   "Violent Vickie",
+   5443301
+  ],
+  [
+   "Xavier Wulf",
+   null
+  ],
+  [
+   "XXXTENTACION",
+   9822974
+  ],
+  [
+   "Yeat",
+   null
+  ],
+  [
+   "YTD",
+   14377449
+  ],
+  [
+   "Yung Lean",
+   5097674
+  ],
+  [
+   "ZillaKami",
+   13495583
+  ]
  ],
  "hyperpop": [
-  "100 gecs",
-  "Anderex",
-  "Arca",
-  "Argy",
-  "ascendant vierge",
-  "AURORA",
-  "bassvictim",
-  "BICEP",
-  "Bon Iver",
-  "Brutalismus 3000",
-  "CAMELPHAT",
-  "Caroline Polachek",
-  "Charli xcx",
-  "DJ_Dave",
-  "Dorian Electra",
-  "FKA twigs",
-  "Flume",
-  "Four Tet",
-  "Fred again..",
-  "Frost Children",
-  "Iglooghost",
-  "Kevin de Vries",
-  "Kilo Kish",
-  "KUKII",
-  "KUČKA",
-  "Ludo Pear",
-  "Miss Jay",
-  "Miss Kittin",
-  "Muki",
-  "Ninajirachi",
-  "okgiorgio",
-  "Oklou",
-  "Police In Paris",
-  "POLTERGST",
-  "Restricted",
-  "Rina Sawayama",
-  "Rival Consoles",
-  "Sakr",
-  "Sara Landry",
-  "Sega Bodega",
-  "Shygirl",
-  "Slayyyter",
-  "Smerz",
-  "SOPHIE",
-  "St. Vincent",
-  "Staarz",
-  "Sub Urban",
-  "Underscores",
-  "Wallfacer",
-  "yeule"
+  [
+   "100 gecs",
+   null
+  ],
+  [
+   "Anderex",
+   8662080
+  ],
+  [
+   "Arca",
+   null
+  ],
+  [
+   "Argy",
+   null
+  ],
+  [
+   "ascendant vierge",
+   null
+  ],
+  [
+   "AURORA",
+   7699874
+  ],
+  [
+   "bassvictim",
+   null
+  ],
+  [
+   "BICEP",
+   369056
+  ],
+  [
+   "Bon Iver",
+   78668
+  ],
+  [
+   "Brutalismus 3000",
+   null
+  ],
+  [
+   "CAMELPHAT",
+   null
+  ],
+  [
+   "Caroline Polachek",
+   null
+  ],
+  [
+   "Charli xcx",
+   1462230
+  ],
+  [
+   "DJ_Dave",
+   85777312
+  ],
+  [
+   "Dorian Electra",
+   null
+  ],
+  [
+   "FKA twigs",
+   5039338
+  ],
+  [
+   "Flume",
+   1164295
+  ],
+  [
+   "Four Tet",
+   null
+  ],
+  [
+   "Fred again..",
+   76053262
+  ],
+  [
+   "Frost Children",
+   null
+  ],
+  [
+   "Iglooghost",
+   5476735
+  ],
+  [
+   "Kevin de Vries",
+   null
+  ],
+  [
+   "Kilo Kish",
+   4086325
+  ],
+  [
+   "KUKII",
+   179488247
+  ],
+  [
+   "KUČKA",
+   5817516
+  ],
+  [
+   "Ludo Pear",
+   412364821
+  ],
+  [
+   "Miss Jay",
+   4691070
+  ],
+  [
+   "Miss Kittin",
+   null
+  ],
+  [
+   "Muki",
+   75826
+  ],
+  [
+   "Ninajirachi",
+   null
+  ],
+  [
+   "okgiorgio",
+   107552862
+  ],
+  [
+   "Oklou",
+   11060562
+  ],
+  [
+   "Police In Paris",
+   249104022
+  ],
+  [
+   "POLTERGST",
+   145806002
+  ],
+  [
+   "Restricted",
+   5277806
+  ],
+  [
+   "Rina Sawayama",
+   null
+  ],
+  [
+   "Rival Consoles",
+   252874
+  ],
+  [
+   "Sakr",
+   50320012
+  ],
+  [
+   "Sara Landry",
+   null
+  ],
+  [
+   "Sega Bodega",
+   4496315
+  ],
+  [
+   "Shygirl",
+   410246
+  ],
+  [
+   "Slayyyter",
+   null
+  ],
+  [
+   "Smerz",
+   null
+  ],
+  [
+   "SOPHIE",
+   8152
+  ],
+  [
+   "St. Vincent",
+   14630
+  ],
+  [
+   "Staarz",
+   155230742
+  ],
+  [
+   "Sub Urban",
+   7815200
+  ],
+  [
+   "Underscores",
+   null
+  ],
+  [
+   "Wallfacer",
+   88648302
+  ],
+  [
+   "yeule",
+   10877874
+  ]
  ],
  "dark_club": [
-  "$OHO BANI",
-  "ADULT.",
-  "Aesthetic Perfection",
-  "Amelie Lens",
-  "Anetha",
-  "ARTBAT",
-  "Berq",
-  "BLURREDMOVEMENT",
-  "Boy Harsher",
-  "Ceddo",
-  "Chapo102",
-  "Charlotte de Witte",
-  "Clan of Xymox",
-  "Cold Cave",
-  "Combichrist",
-  "Covenant",
-  "Crim3s",
-  "Crystal Castles",
-  "David Guetta",
-  "Depeche Mode",
-  "Die Krupps",
-  "Distorted Dreams",
-  "Dutch Hour",
-  "Dy Vertigo",
-  "DYEN",
-  "Eargasm God",
-  "Fad Gadget",
-  "Fayan",
-  "Front Line Assembly",
-  "Funk Tribu",
-  "Gesaffelstein",
-  "Gotye",
-  "GRAVEDGR",
-  "Hades",
-  "HOLY PRIEST",
-  "Ikkimel",
-  "Indira Paganotto",
-  "Jensen Interceptor",
-  "Kasimir1441",
-  "Klangkuenstler",
-  "Kobosil",
-  "Kraftklub",
-  "Ladytron",
-  "Laibach",
-  "Lebanon Hanover",
-  "Liaze",
-  "Lilly Palmer",
-  "Locked Club",
-  "Louisahhh",
-  "Luca Noel",
-  "Lust For Youth",
-  "Mareux",
-  "Miksu / Macloud",
-  "MilleniumKid",
-  "Ministry",
-  "Minuit Machine",
-  "Molchat Doma",
-  "Mondello'G",
-  "Negitiv",
-  "NeuroBeatz",
-  "New Order",
-  "Nico Moreno",
-  "NIVK",
-  "Nusha",
-  "Onlynumbers",
-  "Panteros666",
-  "Paolo Ferrara",
-  "Pastel Ghost",
-  "Paula Hartmann",
-  "Paula Temple",
-  "Project Pitchfork",
-  "Psyche",
-  "REKKT",
-  "Romero",
-  "Schwefelgelb",
-  "Selofan",
-  "Sextile",
-  "She Past Away",
-  "Sidewalks And Skeletons",
-  "Ski Aggu",
-  "Skinny Puppy",
-  "Suicide Commando",
-  "Symba",
-  "The Boy The G",
-  "The Horrorist",
-  "The Neon Judgement",
-  "The Soft Moon",
-  "TheDoDo",
-  "TR/ST",
-  "Trevor Something",
-  "Trym",
-  "ULTRA SUNN",
-  "USH",
-  "Vortek's",
-  "VTSS",
-  "WILDBWOYS",
-  "Years Of Denial",
-  "ØRBENYX"
+  [
+   "$OHO BANI",
+   null
+  ],
+  [
+   "ADULT.",
+   null
+  ],
+  [
+   "Aesthetic Perfection",
+   null
+  ],
+  [
+   "Amelie Lens",
+   null
+  ],
+  [
+   "Anetha",
+   null
+  ],
+  [
+   "ARTBAT",
+   8911470
+  ],
+  [
+   "Berq",
+   null
+  ],
+  [
+   "BLURREDMOVEMENT",
+   184176027
+  ],
+  [
+   "Boy Harsher",
+   null
+  ],
+  [
+   "Ceddo",
+   null
+  ],
+  [
+   "Chapo102",
+   null
+  ],
+  [
+   "Charlotte de Witte",
+   null
+  ],
+  [
+   "Clan of Xymox",
+   null
+  ],
+  [
+   "Cold Cave",
+   null
+  ],
+  [
+   "Combichrist",
+   null
+  ],
+  [
+   "Covenant",
+   null
+  ],
+  [
+   "Crim3s",
+   null
+  ],
+  [
+   "Crystal Castles",
+   null
+  ],
+  [
+   "David Guetta",
+   542
+  ],
+  [
+   "Depeche Mode",
+   545
+  ],
+  [
+   "Die Krupps",
+   null
+  ],
+  [
+   "Distorted Dreams",
+   73899502
+  ],
+  [
+   "Dutch Hour",
+   124419642
+  ],
+  [
+   "Dy Vertigo",
+   133547392
+  ],
+  [
+   "DYEN",
+   null
+  ],
+  [
+   "Eargasm God",
+   null
+  ],
+  [
+   "Fad Gadget",
+   null
+  ],
+  [
+   "Fayan",
+   null
+  ],
+  [
+   "Front Line Assembly",
+   null
+  ],
+  [
+   "Funk Tribu",
+   null
+  ],
+  [
+   "Gesaffelstein",
+   null
+  ],
+  [
+   "Gotye",
+   159449
+  ],
+  [
+   "GRAVEDGR",
+   14986455
+  ],
+  [
+   "Hades",
+   380023731
+  ],
+  [
+   "HOLY PRIEST",
+   null
+  ],
+  [
+   "Ikkimel",
+   null
+  ],
+  [
+   "Indira Paganotto",
+   null
+  ],
+  [
+   "Jensen Interceptor",
+   null
+  ],
+  [
+   "Kasimir1441",
+   null
+  ],
+  [
+   "Klangkuenstler",
+   null
+  ],
+  [
+   "Kobosil",
+   null
+  ],
+  [
+   "Kraftklub",
+   null
+  ],
+  [
+   "Ladytron",
+   null
+  ],
+  [
+   "Laibach",
+   null
+  ],
+  [
+   "Lebanon Hanover",
+   null
+  ],
+  [
+   "Liaze",
+   null
+  ],
+  [
+   "Lilly Palmer",
+   null
+  ],
+  [
+   "Locked Club",
+   null
+  ],
+  [
+   "Louisahhh",
+   null
+  ],
+  [
+   "Luca Noel",
+   null
+  ],
+  [
+   "Lust For Youth",
+   null
+  ],
+  [
+   "Mareux",
+   null
+  ],
+  [
+   "Miksu / Macloud",
+   null
+  ],
+  [
+   "MilleniumKid",
+   null
+  ],
+  [
+   "Ministry",
+   null
+  ],
+  [
+   "Minuit Machine",
+   5362155
+  ],
+  [
+   "Molchat Doma",
+   null
+  ],
+  [
+   "Mondello'G",
+   null
+  ],
+  [
+   "Negitiv",
+   256136842
+  ],
+  [
+   "NeuroBeatz",
+   7264224
+  ],
+  [
+   "New Order",
+   null
+  ],
+  [
+   "Nico Moreno",
+   null
+  ],
+  [
+   "NIVK",
+   null
+  ],
+  [
+   "Nusha",
+   5309366
+  ],
+  [
+   "Onlynumbers",
+   null
+  ],
+  [
+   "Panteros666",
+   null
+  ],
+  [
+   "Paolo Ferrara",
+   null
+  ],
+  [
+   "Pastel Ghost",
+   null
+  ],
+  [
+   "Paula Hartmann",
+   null
+  ],
+  [
+   "Paula Temple",
+   null
+  ],
+  [
+   "Project Pitchfork",
+   null
+  ],
+  [
+   "Psyche",
+   null
+  ],
+  [
+   "REKKT",
+   null
+  ],
+  [
+   "Romero",
+   null
+  ],
+  [
+   "Schwefelgelb",
+   null
+  ],
+  [
+   "Selofan",
+   null
+  ],
+  [
+   "Sextile",
+   null
+  ],
+  [
+   "She Past Away",
+   null
+  ],
+  [
+   "Sidewalks And Skeletons",
+   null
+  ],
+  [
+   "Ski Aggu",
+   null
+  ],
+  [
+   "Skinny Puppy",
+   null
+  ],
+  [
+   "Suicide Commando",
+   null
+  ],
+  [
+   "Symba",
+   2156761
+  ],
+  [
+   "The Boy The G",
+   null
+  ],
+  [
+   "The Horrorist",
+   null
+  ],
+  [
+   "The Neon Judgement",
+   null
+  ],
+  [
+   "The Soft Moon",
+   null
+  ],
+  [
+   "TheDoDo",
+   null
+  ],
+  [
+   "TR/ST",
+   null
+  ],
+  [
+   "Trevor Something",
+   null
+  ],
+  [
+   "Trym",
+   null
+  ],
+  [
+   "ULTRA SUNN",
+   null
+  ],
+  [
+   "USH",
+   11352526
+  ],
+  [
+   "Vortek's",
+   null
+  ],
+  [
+   "VTSS",
+   null
+  ],
+  [
+   "WILDBWOYS",
+   null
+  ],
+  [
+   "Years Of Denial",
+   null
+  ],
+  [
+   "ØRBENYX",
+   232550331
+  ]
  ],
  "eccezioni": [
-  "Against The Current",
-  "Arctic Monkeys",
-  "Bring Me The Horizon",
-  "Electric Callboy",
-  "Fall Out Boy",
-  "Fast Animals and Slow Kids",
-  "Fulminacci",
-  "Gazzelle",
-  "ILLENIUM",
-  "Jutes",
-  "League of Legends",
-  "Ramones",
-  "Surf Curse",
-  "The Plot In You",
-  "Willie Peyote"
+  [
+   "Against The Current",
+   5506820
+  ],
+  [
+   "Arctic Monkeys",
+   1182
+  ],
+  [
+   "Bring Me The Horizon",
+   12874
+  ],
+  [
+   "Electric Callboy",
+   163128877
+  ],
+  [
+   "Fall Out Boy",
+   404
+  ],
+  [
+   "Fast Animals and Slow Kids",
+   1594100
+  ],
+  [
+   "Fulminacci",
+   56730862
+  ],
+  [
+   "Gazzelle",
+   11503771
+  ],
+  [
+   "ILLENIUM",
+   4740968
+  ],
+  [
+   "Jutes",
+   4739350
+  ],
+  [
+   "League of Legends",
+   7402526
+  ],
+  [
+   "Ramones",
+   1725
+  ],
+  [
+   "Surf Curse",
+   10089932
+  ],
+  [
+   "The Plot In You",
+   981734
+  ],
+  [
+   "Willie Peyote",
+   5938702
+  ]
  ]
 }
