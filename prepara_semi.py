@@ -9,12 +9,17 @@ PLAYLIST = pathlib.Path.home() / "Documents/Progetti/spotify_playlists"
 
 SEZIONI = {
     "trap_it": ["trap italiana", "rap italiano", "drill italiana"],
-    "rap_scuro": ["trap metal", "horrorcore", "emo rap", "cloud rap", "rap metal", "witch house", "phonk"],
+    "rap_scuro": ["indie tedesco", "indie pop tedesco", "trap metal", "horrorcore", "emo rap", "cloud rap", "rap metal", "witch house", "phonk"],
     "hyperpop": ["hyperpop", "glitch", "digicore", "stutter house", "hypertechno", "art pop", "idm", "sperimentale"],
     "dark_club": ["darkwave", "cold wave", "ebm", "industrial", "post-punk", "deathrock", "rock gotico", "synthpop",
                   "techno", "hard techno", "hardcore techno", "gabber", "frenchcore", "tekno", "acid techno",
                   "hip hop tedesco", "hardstyle"],
+    # Generi che di solito NON ti piacciono, ma di cui hai salvato qualche artista
+    "eccezioni": ["metalcore", "metal", "nu metal", "rap metal", "metal alternativo", "rock", "emo",
+                  "screamo", "pop punk", "punk", "garage rock", "indie", "rock alternativo", "post-hardcore"],
 }
+# Artisti senza genere su Spotify, messi a mano
+A_MANO = {"Jutes": "eccezioni"}
 # playlist già fatte insieme -> sezione
 FILE_PLAYLIST = {
     "04_sangue_freddo.txt": "rap_scuro", "10_lama.txt": "rap_scuro",
@@ -26,11 +31,14 @@ FILE_PLAYLIST = {
 semi = {k: set() for k in SEZIONI}
 for r in csv.DictReader(open(PLAYLIST / "Liked_Songs.csv", encoding="utf-8-sig")):
     generi = {g.strip() for g in r["Genres"].split(",")}
-    artista = r["Artist Name(s)"].split(";")[0].strip()
-    for sez, chiavi in SEZIONI.items():
-        if generi & set(chiavi):
-            semi[sez].add(artista)
-            break
+    for artista in [a.strip() for a in r["Artist Name(s)"].split(";")][:3]:
+        if artista in A_MANO:
+            semi[A_MANO[artista]].add(artista)
+            continue
+        for sez, chiavi in SEZIONI.items():
+            if generi & set(chiavi):
+                semi[sez].add(artista)
+                break
 for nome, sez in FILE_PLAYLIST.items():
     f = PLAYLIST / nome
     if f.exists():

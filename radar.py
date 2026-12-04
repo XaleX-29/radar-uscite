@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
-VERSIONE_POOL = 2  # cambiala per forzare la ricostruzione
+VERSIONE_POOL = 3  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
@@ -26,6 +26,7 @@ SEZIONI = {
     "rap_scuro": "Rap scuro",
     "hyperpop": "Hyperpop / glitch",
     "dark_club": "Dark / EBM / techno",
+    "eccezioni": "Eccezioni (rock/metal)",
     "scoperte": "Scoperte",
 }
 # Gente che non deve MAI comparire (indie/itpop italiano)
@@ -45,7 +46,10 @@ SEZ_GENERI = {
     "rap_scuro": {116, 106, 113, 85, 152, 464, 75},
     "hyperpop": {132, 106, 113, 85, 116},
     "dark_club": {106, 113, 85, 152},
+    "eccezioni": {152, 464, 85, 132, 106, 113},
 }
+# Scoperte "diverse": generi fuori dalla sezione d'origine, ammessi solo se il pezzo è solido
+GENERI_LARGHI = {116, 106, 113, 85, 132, 152, 464, 75}
 
 TAG_MB = {  # tag MusicBrainz -> sezione
     "hyperpop": "hyperpop", "digicore": "hyperpop", "glitchcore": "hyperpop",
@@ -140,8 +144,11 @@ def costruisci_pool():
         ris1 = list(ex.map(simili, liv0))
     nuovi1 = []
     for k, rel in ris1:
-        for a in rel:
-            if aggiungi(a, pool[k]["sez"], 1):
+        sez = pool[k]["sez"]
+        for a in rel[:8] if sez == "eccezioni" else rel:
+            if sez == "eccezioni" and a.get("nb_fan", 0) < 50_000:
+                continue  # in generi che ti piacciono meno: solo artisti solidi
+            if aggiungi(a, sez, 1) and sez != "eccezioni":
                 nuovi1.append(str(a["id"]))
     print(f"  livello 1: {len(nuovi1)} artisti simili")
 
@@ -218,7 +225,8 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     if gid in GENERI_NO or TITOLI_NO.search(alb.get("title", "")):
         return None
     ammessi = SEZ_GENERI.get(info.get("da") or info["sez"])
-    if ammessi and gid > 0 and gid not in ammessi:
+    fuori_genere = bool(ammessi and gid > 0 and gid not in ammessi)
+    if fuori_genere and not (info["sez"] == "scoperte" and gid in GENERI_LARGHI):
         return None
     artista = alb.get("artist", {}).get("name", info["nome"])
     if artista.lower() in VIETATI:
@@ -229,6 +237,10 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     if fan < (50 if info["livello"] == 0 else 250):
         return None
     s = punteggio(fan, lead.get("rank", 0), info["livello"])
+    if fuori_genere and s < 50:
+        return None  # scoperta di un genere diverso: la tengo solo se è forte
+    if info["sez"] == "eccezioni" and info["livello"] > 0 and s < 55:
+        return None  # eccezioni: dei simili solo pezzi forti
     cerca = f"{artista} {alb['title']}"
     return {
         "id": f"dz{alb['id']}",
