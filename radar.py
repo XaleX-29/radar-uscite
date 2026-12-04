@@ -30,12 +30,21 @@ SEZIONI = {
 # Gente che non deve MAI comparire (indie/itpop italiano)
 VIETATI = {"frah quintale", "coez", "franco126", "calcutta", "chiello", "carl brave", "gazzelle",
            "tommaso paradiso", "thegiornalisti", "ultimo", "tananai", "fulminacci", "colapesce",
-           "dimartino", "pinguini tattici nucleari", "lda", "olly"}
+           "dimartino", "pinguini tattici nucleari", "lda", "olly", "the zen circus", "zen circus",
+           "burial", "dargen d'amico", "brunori sas", "cosmo", "motta", "ex-otago", "canova"}
+# Titoli da scartare: Natale, live, ristampe
+TITOLI_NO = re.compile(r"christmas|xmas|weihnacht|natale|navidad|no[eë]l|santa|live at|\(live|live in |"
+                       r"anniversary|karaoke|sped up|slowed|lullab|kinderl", re.I)
 # Generi Deezer esclusi: Jazz, Country, Salsa, Classica, Bambini, Blues, Cumbia, Reggaeton, Reggae, Folk, Soul&Funk
-GENERI_NO = {129, 84, 67, 98, 95, 153, 71, 122, 144, 466, 169, 173}
-# Rock (152) e Metal (464) li lasciamo solo per la sezione rap scuro (trap metal ecc.)
-# Per la trap italiana vogliamo solo rap / elettronica (così l'indie-pop resta fuori)
-GENERI_TRAP_IT = {116, 106, 113}
+GENERI_NO = {129, 84, 67, 98, 95, 153, 71, 122, 144, 466, 169, 173, 81, 16, 2, 197}
+# Generi Deezer ammessi per sezione (le Scoperte usano quelli della sezione da cui vengono)
+# 116 Rap, 106 Electro, 113 Dance, 85 Alternative, 132 Pop, 152 Rock, 464 Metal, 75 Brasile
+SEZ_GENERI = {
+    "trap_it": {116, 106, 113},
+    "rap_scuro": {116, 106, 113, 85, 152, 464, 75},
+    "hyperpop": {132, 106, 113, 85, 116},
+    "dark_club": {106, 113, 85, 152},
+}
 
 TAG_MB = {  # tag MusicBrainz -> sezione
     "hyperpop": "hyperpop", "digicore": "hyperpop", "glitchcore": "hyperpop",
@@ -199,11 +208,10 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         return None
     alb, lead = det
     gid = alb.get("genre_id", 0)
-    if gid in GENERI_NO:
+    if gid in GENERI_NO or TITOLI_NO.search(alb.get("title", "")):
         return None
-    if info["sez"] == "trap_it" and gid not in GENERI_TRAP_IT:
-        return None
-    if info["sez"] in ("hyperpop", "dark_club") and gid == 464:
+    ammessi = SEZ_GENERI.get(info.get("da") or info["sez"])
+    if ammessi and gid > 0 and gid not in ammessi:
         return None
     artista = alb.get("artist", {}).get("name", info["nome"])
     if artista.lower() in VIETATI:
@@ -211,7 +219,7 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     fan = alb.get("artist", {}).get("nb_fan") or info.get("fan", 0)
     if not fan:
         fan = (dz(f"artist/{k}") or {}).get("nb_fan", 0)
-    if fan < 50:
+    if fan < (50 if info["livello"] == 0 else 250):
         return None
     s = punteggio(fan, lead.get("rank", 0), info["livello"])
     cerca = f"{artista} {alb['title']}"
@@ -237,7 +245,20 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
             "youtube": "https://www.youtube.com/results?search_query=" + urllib.parse.quote(cerca),
         },
         "fonte": fonte,
+        "genere": gid,
     }
+
+
+def pulisci(uscite):
+    """Toglie doppioni e tiene una sola uscita per artista (la migliore)."""
+    per_artista = {}
+    for u in sorted(uscite, key=lambda x: -x["voto"]):
+        k = norm(u["artista"])
+        if k in per_artista:
+            per_artista[k]["altre"] = per_artista[k].get("altre", 0) + 1
+            continue
+        per_artista[k] = u
+    return list(per_artista.values())
 
 
 def da_musicbrainz(da, a, gia):
@@ -266,20 +287,6 @@ def da_musicbrainz(da, a, gia):
                 el = elemento(str(art.get("id")), info, trovato, fonte="MusicBrainz")
                 if el:
                     out.append(el)
-            else:
-                cerca = f"{artista} {titolo}"
-                out.append({
-                    "id": "mb" + rg["id"], "titolo": titolo, "artista": artista,
-                    "tipo": rg.get("primary-type", "Uscita"), "data": rg.get("first-release-date"),
-                    "cover": None, "etichetta": "", "brani": 0, "fan": 0, "sez": sez, "da": None,
-                    "preferito": False, "voto": 20, "livello": "chicca", "traccia": None,
-                    "link": {
-                        "musicbrainz": "https://musicbrainz.org/release-group/" + rg["id"],
-                        "spotify": "https://open.spotify.com/search/" + urllib.parse.quote(cerca),
-                        "youtube": "https://www.youtube.com/results?search_query=" + urllib.parse.quote(cerca),
-                    },
-                    "fonte": "MusicBrainz",
-                })
     return out
 
 
@@ -333,10 +340,13 @@ def main():
         nuovi += mb
         print(f"  {len(mb)} da MusicBrainz")
 
-    nuovi.sort(key=lambda x: (x["livello"] != "forte", -x["voto"]))
     giorni = [g for g in vecchi["giorni"] if g["data"] != a]
     oggi_prima = next((g for g in vecchi["giorni"] if g["data"] == a), None)
-    uscite_oggi = (oggi_prima["uscite"] if oggi_prima else []) + nuovi
+    gia_artisti = {norm(x["artista"]) for g in giorni[:2] for x in g["uscite"]}
+    nuovi = [x for x in pulisci(nuovi) if norm(x["artista"]) not in gia_artisti]
+    nuovi.sort(key=lambda x: (x["livello"] != "forte", -x["voto"]))
+    uscite_oggi = pulisci((oggi_prima["uscite"] if oggi_prima else []) + nuovi)
+    uscite_oggi.sort(key=lambda x: (x["livello"] != "forte", -x["voto"]))
     giorni.insert(0, {"data": a, "uscite": uscite_oggi})
     giorni = giorni[:14]  # tengo due settimane
 

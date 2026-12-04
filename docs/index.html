@@ -142,6 +142,7 @@ function card(u) {
   if (u.sez === "scoperte" && u.da) tags.push(`<span class="tag">vicino a ${esc(DATI.sezioni[u.da] || "")}</span>`);
   if (sezione === "tutte" && u.sez !== "scoperte") tags.push(`<span class="tag">${esc(DATI.sezioni[u.sez])}</span>`);
   if (u.fonte === "MusicBrainz") tags.push('<span class="tag">MusicBrainz</span>');
+  if (u.altre) tags.push(`<span class="tag">+${u.altre} altre uscite</span>`);
   const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", u.etichetta, u.fan ? fanTxt(u.fan) + " fan" : ""].filter(Boolean).join(" · ");
   const cover = u.cover ? `<img class="cover" src="${esc(u.cover)}" alt="" loading="lazy">` : '<div class="cover">no cover</div>';
   const play = u.traccia
