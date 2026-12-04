@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RADAR">
+<title>RADAR — uscite del giorno</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23d4ff3a' stroke-width='6'/><circle cx='50' cy='50' r='8' fill='%23d4ff3a'/></svg>">
+<style>
+  :root {
+    --bg: #0a0a0a; --panel: #141414; --line: #262626; --text: #f2f2f2;
+    --muted: #8a8a8a; --acid: #d4ff3a; --hot: #ff3b3b;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans);
+         -webkit-font-smoothing: antialiased; padding-bottom: env(safe-area-inset-bottom); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+
+  header { position: sticky; top: 0; z-index: 5; background: rgba(10,10,10,.92);
+           backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+           border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 14px) 16px 0; }
+  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { font-family: var(--mono); font-size: 22px; letter-spacing: .18em; font-weight: 700; }
+  h1 span { color: var(--acid); }
+  .agg { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  .scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 12px 0; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .chip { flex: none; font-family: var(--mono); font-size: 12px; text-transform: uppercase;
+          letter-spacing: .06em; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
+          color: var(--muted); white-space: nowrap; }
+  .chip[aria-pressed="true"] { background: var(--acid); border-color: var(--acid); color: #000; }
+  .chip .n { opacity: .6; margin-left: 4px; }
+  #giorni { padding-top: 10px; padding-bottom: 0; }
+  #giorni .chip { border-radius: 4px; }
+
+  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 60px; }
+  h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+       color: var(--muted); margin: 22px 0 10px; display: flex; gap: 8px; align-items: center; }
+  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  h2 b { color: var(--text); }
+
+  .card { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0;
+          border-bottom: 1px solid var(--line); }
+  .cover { width: 84px; height: 84px; border-radius: 4px; background: var(--panel); object-fit: cover;
+           display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .art { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .tit { font-size: 15px; line-height: 1.25; color: #d6d6d6; }
+  .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.5;
+          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+         letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; margin-right: 4px;
+         border: 1px solid var(--line); color: var(--muted); }
+  .tag.pref { border-color: var(--acid); color: var(--acid); }
+  .voto { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .voto i { display: block; width: 60px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .voto i b { display: block; height: 100%; background: var(--acid); }
+
+  .azioni { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+  .btn { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+         padding: 8px 12px; border-radius: 4px; border: 1px solid var(--line); display: inline-flex;
+         align-items: center; gap: 6px; min-height: 36px; }
+  .btn.play { border-color: var(--acid); color: var(--acid); }
+  .btn.play.on { background: var(--acid); color: #000; }
+  .btn.sp { border-color: #1ed760; color: #1ed760; }
+  .btn.alt { color: var(--muted); }
+  .brano { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  .vuoto { color: var(--muted); font-family: var(--mono); font-size: 13px; padding: 40px 0; text-align: center; line-height: 1.7; }
+  footer { font-family: var(--mono); font-size: 10px; color: #555; text-align: center; padding: 20px; line-height: 1.6; }
+
+  @media (min-width: 700px) {
+    .card { grid-template-columns: 110px 1fr; }
+    .cover { width: 110px; height: 110px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>RADAR<span>.</span></h1><div class="agg" id="agg"></div></div>
+  <nav class="scroll" id="giorni" aria-label="Giorno"></nav>
+  <nav class="scroll" id="sezioni" aria-label="Genere"></nav>
+</header>
+<main id="lista"><div class="vuoto">Carico le uscite…</div></main>
+<footer>Fonti: Deezer · MusicBrainz — anteprime 30 s da Deezer.<br>Il voto è automatico (fan dell'artista + ascolti del brano), non è un ascolto vero.</footer>
+<audio id="player" preload="none"></audio>
+
+<script>
+const $ = s => document.querySelector(s);
+const player = $("#player");
+let DATI = null, giorno = 0, sezione = "tutte", inRiproduzione = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nomeGiorno = (iso, i) => {
+  if (i === 0) return "Oggi";
+  const d = new Date(iso + "T12:00:00");
+  const ieri = new Date(); ieri.setDate(ieri.getDate() - 1);
+  if (d.toDateString() === ieri.toDateString()) return "Ieri";
+  return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+};
+const fanTxt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","") + "M" : n >= 1e3 ? Math.round(n/1e3) + "k" : n;
+
+fetch("data.json?" + Date.now()).then(r => r.json()).then(d => { DATI = d; disegna(); })
+  .catch(() => { $("#lista").innerHTML = '<div class="vuoto">Non riesco a caricare i dati.<br>Riprova tra poco.</div>'; });
+
+function disegna() {
+  const g = DATI.giorni[giorno];
+  const agg = new Date(DATI.aggiornato);
+  $("#agg").textContent = "agg. " + agg.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+  $("#giorni").innerHTML = DATI.giorni.map((x, i) =>
+    `<button class="chip" aria-pressed="${i === giorno}" data-g="${i}">${nomeGiorno(x.data, i)}<span class="n">${x.uscite.length}</span></button>`).join("");
+
+  const uscite = g ? g.uscite : [];
+  const conta = k => uscite.filter(u => u.sez === k).length;
+  const tabs = [["tutte", "Tutte", uscite.length], ...Object.entries(DATI.sezioni).map(([k, v]) => [k, v, conta(k)])];
+  $("#sezioni").innerHTML = tabs.map(([k, v, n]) =>
+    `<button class="chip" aria-pressed="${k === sezione}" data-s="${k}">${esc(v)}<span class="n">${n}</span></button>`).join("");
+
+  const vis = uscite.filter(u => sezione === "tutte" || u.sez === sezione);
+  if (!vis.length) {
+    $("#lista").innerHTML = '<div class="vuoto">Niente uscite qui per questo giorno.<br>Prova un altro genere o un altro giorno.</div>';
+    return;
+  }
+  const forti = vis.filter(u => u.livello === "forte");
+  const chicche = vis.filter(u => u.livello !== "forte");
+  $("#lista").innerHTML =
+    (forti.length ? `<h2><b>Pezzi forti</b> ${forti.length}</h2>` + forti.map(card).join("") : "") +
+    (chicche.length ? `<h2><b>Chicche di nicchia</b> ${chicche.length}</h2>` + chicche.map(card).join("") : "");
+}
+
+function card(u) {
+  const tags = [];
+  if (u.preferito) tags.push('<span class="tag pref">già nei tuoi preferiti</span>');
+  if (u.sez === "scoperte" && u.da) tags.push(`<span class="tag">vicino a ${esc(DATI.sezioni[u.da] || "")}</span>`);
+  if (sezione === "tutte" && u.sez !== "scoperte") tags.push(`<span class="tag">${esc(DATI.sezioni[u.sez])}</span>`);
+  if (u.fonte === "MusicBrainz") tags.push('<span class="tag">MusicBrainz</span>');
+  const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", u.etichetta, u.fan ? fanTxt(u.fan) + " fan" : ""].filter(Boolean).join(" · ");
+  const cover = u.cover ? `<img class="cover" src="${esc(u.cover)}" alt="" loading="lazy">` : '<div class="cover">no cover</div>';
+  const play = u.traccia
+    ? `<button class="btn play" data-t="${u.traccia.id}" aria-label="Ascolta anteprima">▶ 30s</button>`
+    : "";
+  const altro = u.link.deezer ? `<a class="btn alt" href="${esc(u.link.deezer)}" target="_blank" rel="noopener">Deezer</a>`
+              : u.link.musicbrainz ? `<a class="btn alt" href="${esc(u.link.musicbrainz)}" target="_blank" rel="noopener">Info</a>` : "";
+  return `<article class="card">
+    ${cover}
+    <div class="info">
+      <div class="art">${esc(u.artista)}</div>
+      <div class="tit">${esc(u.titolo)}</div>
+      <div class="meta">${esc(meta)}</div>
+      <div>${tags.join("")}</div>
+      <div class="voto">voto <i><b style="width:${u.voto}%"></b></i> ${u.voto}</div>
+      <div class="azioni">
+        ${play}
+        <a class="btn sp" href="${esc(u.link.spotify)}" target="_blank" rel="noopener">Spotify</a>
+        <a class="btn alt" href="${esc(u.link.youtube)}" target="_blank" rel="noopener">YouTube</a>
+        ${altro}
+      </div>
+      ${u.traccia && u.brani > 1 ? `<div class="brano">anteprima: ${esc(u.traccia.titolo)}</div>` : ""}
+    </div>
+  </article>`;
+}
+
+// Anteprima: chiedo a Deezer il link fresco (quelli salvati scadono)
+function anteprima(id) {
+  return new Promise((ok, no) => {
+    const cb = "__dz" + id + "_" + Date.now();
+    const s = document.createElement("script");
+    const fine = () => { delete window[cb]; s.remove(); };
+    window[cb] = d => { fine(); d && d.preview ? ok(d.preview) : no(); };
+    s.onerror = () => { fine(); no(); };
+    s.src = `https://api.deezer.com/track/${id}?output=jsonp&callback=${cb}`;
+    document.body.appendChild(s);
+  });
+}
+
+function stop() {
+  player.pause();
+  document.querySelectorAll(".btn.play.on").forEach(b => { b.classList.remove("on"); b.textContent = "▶ 30s"; });
+  inRiproduzione = null;
+}
+
+document.addEventListener("click", async e => {
+  const g = e.target.closest("[data-g]"), s = e.target.closest("[data-s]"), p = e.target.closest(".btn.play");
+  if (g) { giorno = +g.dataset.g; stop(); disegna(); scrollTo(0, 0); }
+  if (s) { sezione = s.dataset.s; stop(); disegna(); scrollTo(0, 0); }
+  if (p) {
+    const id = p.dataset.t;
+    if (inRiproduzione === id) { stop(); return; }
+    stop();
+    inRiproduzione = id;
+    p.textContent = "…";
+    try {
+      player.src = await anteprima(id);
+      await player.play();
+      if (inRiproduzione === id) { p.classList.add("on"); p.textContent = "■ stop"; }
+    } catch { p.textContent = "non disp."; inRiproduzione = null; }
+  }
+});
+player.addEventListener("ended", stop);
+</script>
+</body>
+</html>

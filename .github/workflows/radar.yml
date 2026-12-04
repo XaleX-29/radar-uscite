@@ -1,0 +1,35 @@
+name: Radar ogni mattina
+
+on:
+  schedule:
+    - cron: "30 5 * * *"   # 06:30 in Italia (ora solare), 07:30 con l'ora legale
+  workflow_dispatch: {}     # tasto "Run workflow" per lanciarlo a mano
+
+permissions:
+  contents: write
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cerca le uscite
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PAGINA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python radar.py
+      - name: Salva i risultati
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add docs/data.json cache/pool.json
+          git diff --cached --quiet || git commit -m "Uscite del $(date +%F)"
+          git push
