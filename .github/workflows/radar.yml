@@ -30,14 +30,13 @@ jobs:
       - name: Cerca le uscite
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          LASTFM_KEY: ${{ secrets.LASTFM_KEY }}
           PAGINA_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         run: python radar.py --giorni ${{ inputs.giorni || '2' }}
       - name: Salva i risultati
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add docs/data.json cache/pool.json cache/voti.json
+          git add docs/data.json cache/pool.json cache/voti.json cache/tag_artisti.json
           git diff --cached --quiet && exit 0
           git commit -m "Uscite del $(date +%F)"
           git pull --rebase

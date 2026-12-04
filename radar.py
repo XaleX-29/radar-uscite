@@ -3,7 +3,7 @@
 Fonti (gratuite):
   - Deezer API: uscite degli artisti del "pool" (preferiti + simili + simili dei simili)
   - MusicBrainz: uscite di nicchia cercate per genere (tag)
-  - Last.fm (se c'è LASTFM_KEY): generi veri (tag) e ascoltatori, per un voto più preciso
+  - MusicBrainz (artisti): generi veri (tag scritti dagli utenti), per filtrare meglio
 Impara dai tasti ✕ / ♥ della pagina (cache/voti.json).
 
 Scrive docs/data.json (letto dalla pagina docs/index.html) e, se c'è la
@@ -92,8 +92,9 @@ def penalita(padre, sez, genere, tags=()):
     return min(meno, 45) - min(piu, 25)
 
 
-# ---------------------------------------------------------------- Last.fm (generi veri)
-LASTFM_KEY = os.environ.get("LASTFM_KEY", "")
+# ---------------------------------------------------------------- generi veri da MusicBrainz
+# (Last.fm ora vuole l'abbonamento Pro, MusicBrainz è gratis e senza chiave)
+TAG_CACHE = QUI / "cache/tag_artisti.json"
 # tag che non vuoi mai (se sono tra i primi 3 dell'artista)
 TAG_VIETATI = {"jazz", "country", "schlager", "christmas", "classical", "bollywood", "folk",
                "singer-songwriter", "cantautori", "indie pop", "italian indie", "itpop", "easy listening",
@@ -103,31 +104,48 @@ TAG_VIETATI = {"jazz", "country", "schlager", "christmas", "classical", "bollywo
 TAG_ROCK = {"rock", "indie rock", "alternative rock", "hard rock", "classic rock", "metal", "heavy metal",
             "metalcore", "post-hardcore", "punk", "pop punk", "garage rock", "grunge", "emo",
             "post-rock", "shoegaze", "stoner rock", "progressive rock", "thrash metal", "death metal"}
-_lfm = {}
-_lfm_lock = threading.Lock()
+_tag = json.loads(TAG_CACHE.read_text(encoding="utf-8")) if TAG_CACHE.exists() else {}
+_tag_lock = threading.Lock()
+_mb_ultimo = [0.0]
 
 
-def lastfm(artista):
-    """(tags, ascoltatori) dell'artista su Last.fm, oppure (None, 0) se non disponibile."""
-    if not LASTFM_KEY:
-        return None, 0
+def generi_artista(artista):
+    """Tag dell'artista su MusicBrainz (più votati prima). [] se non trovato. Salvati in cache."""
     k = norm(artista)
-    with _lfm_lock:
-        if k in _lfm:
-            return _lfm[k]
-    d = get_json("https://ws.audioscrobbler.com/2.0/?" + urllib.parse.urlencode(
-        {"method": "artist.getinfo", "artist": artista, "api_key": LASTFM_KEY, "format": "json",
-         "autocorrect": 1}), intervallo=0.13) or {}
-    a = d.get("artist") or {}
-    tags = [t["name"].lower() for t in (a.get("tags") or {}).get("tag", [])][:5]
-    try:
-        ascolt = int((a.get("stats") or {}).get("listeners", 0))
-    except ValueError:
-        ascolt = 0
-    ris = (tags if a else None), ascolt
-    with _lfm_lock:
-        _lfm[k] = ris
-    return ris
+    if not k:
+        return []
+    with _tag_lock:
+        if k in _tag:
+            return _tag[k]
+        attesa = _mb_ultimo[0] + 1.1 - time.time()  # MusicBrainz: max 1 richiesta al secondo
+        if attesa > 0:
+            time.sleep(attesa)
+        _mb_ultimo[0] = time.time()
+        url = "https://musicbrainz.org/ws/2/artist/?" + urllib.parse.urlencode(
+            {"query": f'artist:"{artista}"', "fmt": "json", "limit": 3})
+        d = None
+        for tentativo in range(3):
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": UA})
+                with urllib.request.urlopen(req, timeout=20) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+                break
+            except Exception:
+                time.sleep(2 + 2 * tentativo)  # MusicBrainz occupato: aspetto e riprovo
+        if d is None:
+            return []  # non salvo in cache: riprovo la prossima volta
+        tags = []
+        for a in d.get("artists", []):
+            if norm(a.get("name", "")) == k and a.get("tags"):
+                tags = [t["name"].lower() for t in sorted(a["tags"], key=lambda t: -t.get("count", 0))][:5]
+                break
+        _tag[k] = tags
+        return tags
+
+
+def salva_tag():
+    TAG_CACHE.parent.mkdir(exist_ok=True)
+    TAG_CACHE.write_text(json.dumps(_tag, ensure_ascii=False), encoding="utf-8")
 
 
 # ---------------------------------------------------------------- rete
@@ -243,6 +261,9 @@ def aggiungi_piaciuti(pool):
     """Gli artisti col ♥ diventano 'seguiti' (livello 0)."""
     for d in PIACIUTI:
         k = str(d.get("artista_id") or "")
+        if not k and d.get("artista"):  # uscite vecchie senza id: lo cerco per nome
+            trovato = trova_artista(d["artista"])
+            k = str(trovato["id"]) if trovato else ""
         if not k or (k in pool and pool[k]["livello"] == 0):
             continue
         sez = d.get("sez", "scoperte")
@@ -314,16 +335,14 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         fan = (dz(f"artist/{k}") or {}).get("nb_fan", 0)
     if fan < (50 if info["livello"] == 0 else 250) and not any(norm(artista) == norm(d.get("artista", "")) for d in PIACIUTI):
         return None
-    tags, ascolt = lastfm(artista)
-    if tags is not None:
+    tags = generi_artista(artista)
+    if tags:
         primi = set(tags[:3])
         if primi & TAG_VIETATI:
             return None
-        if info["sez"] not in ("eccezioni", "rap_scuro") and tags and tags[0] in TAG_ROCK:
-            if info["sez"] != "scoperte":
-                return None
-            fuori_genere = True  # scoperta rock: passa solo se forte
-    s = punteggio(max(fan, ascolt // 3), lead.get("rank", 0), info["livello"])
+        if info["sez"] not in ("eccezioni", "rap_scuro") and tags[0] in TAG_ROCK:
+            return None  # rock/metal solo nelle Eccezioni (e nel rap scuro, per il trap metal)
+    s = punteggio(fan, lead.get("rank", 0), info["livello"])
     s -= penalita(info.get("padre"), info["sez"], gid, tags or ())
     s = min(s, 100)
     if s < 18:
@@ -359,7 +378,6 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         "artista_id": str(k),
         "padre": info.get("padre"),
         "tags": (tags or [])[:3],
-        "ascoltatori": ascolt,
     }
 
 
@@ -470,7 +488,7 @@ def main():
     vecchi = json.loads(DATI.read_text(encoding="utf-8")) if DATI.exists() else {"giorni": []}
     gia = {x["id"] for g in vecchi["giorni"] for x in g["uscite"]}
     print(f"Gusti: {len(SCARTI)} ✕, {len(PIACIUTI)} ♥, {len(BLOCCATI)} artisti bloccati. "
-          f"Last.fm: {'sì' if LASTFM_KEY else 'no (manca LASTFM_KEY)'}")
+          f"Generi in cache: {len(_tag)} artisti.")
 
     pool = carica_pool()
     print(f"Controllo {len(pool)} artisti, uscite dal {da} al {a}...")
@@ -498,6 +516,7 @@ def main():
     giorni.insert(0, {"data": a, "uscite": uscite_oggi})
     giorni = giorni[:14]  # tengo due settimane
 
+    salva_tag()
     tutti_piaciuti, settimana = playlist(oggi)
     DATI.write_text(json.dumps({"aggiornato": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
                                 "sezioni": SEZIONI, "giorni": giorni,

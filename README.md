@@ -14,8 +14,9 @@ La pagina `docs/index.html` è l'app: si apre dal telefono e dal Mac.
 - Il radar: blocca gli artisti con ✕, segue quelli con ♥, alza/abbassa il voto ai loro "fratelli", generi e tag.
 - ♥ Playlist nella pagina: lista da copiare su TuneMyMusic. Notifica ogni domenica.
 
-## Last.fm
-Chiave gratuita nel secret `LASTFM_KEY` (`gh secret set LASTFM_KEY -R XaleX-29/radar-uscite`). Senza chiave il radar funziona lo stesso.
+## Generi
+I generi veri degli artisti vengono da MusicBrainz (gratis, senza chiave), salvati in `cache/tag_artisti.json`.
+Last.fm NON si usa: ora vuole l'abbonamento Pro.
 
 ## File
 - `radar.py` — il programma che cerca le uscite.
