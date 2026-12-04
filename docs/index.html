@@ -88,6 +88,15 @@
               border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .scartata button { color: var(--text); text-decoration: underline; font-size: 12px; font-family: var(--mono); }
   .brano { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .pezzi { margin-top: 8px; border-top: 1px solid var(--line); }
+  .pezzo { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1c1c1c; }
+  .pezzo .nome { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pezzo .num { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 14px; }
+  .pezzo .btn { min-height: 32px; padding: 4px 9px; font-size: 13px; }
+  .pezzo .btn.si, .pezzo .btn.no { font-size: 16px; min-width: 38px; justify-content: center; margin-left: 0; }
+  .pezzo.via .nome { color: var(--muted); text-decoration: line-through; }
+  .pezzo.via button.annulla { font-family: var(--mono); font-size: 11px; text-decoration: underline; color: var(--text); }
+  .tutte { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: underline; display: inline-block; margin-top: 6px; }
 
   .vuoto { color: var(--muted); font-family: var(--mono); font-size: 13px; padding: 40px 0; text-align: center; line-height: 1.7; }
   footer { font-family: var(--mono); font-size: 10px; color: #555; text-align: center; padding: 20px; line-height: 1.6; }
@@ -142,6 +151,14 @@ fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
     salvaPiaciute(); disegna(); })
   .catch(() => { $("#lista").innerHTML = '<div class="vuoto">Non riesco a caricare i dati.<br>Riprova tra poco.</div>'; });
 
+function trova(id) {
+  const [uid, pid] = String(id).split(":");
+  const u = DATI.giorni.flatMap(x => x.uscite).find(x => x.id === uid);
+  const pezzo = u && pid ? (u.pezzi || []).find(x => String(x.id) === pid) : null;
+  return { u, pezzo };
+}
+const eSingolo = u => !(u.pezzi && u.pezzi.length > 1) && (u.tipo === "Singolo" || (u.brani || 1) <= 1);
+
 function disegna() {
   const g = DATI.giorni[giorno];
   const agg = new Date(DATI.aggiornato);
@@ -163,11 +180,14 @@ function disegna() {
     $("#lista").innerHTML = '<div class="vuoto">Niente uscite qui per questo giorno.<br>Prova un altro genere o un altro giorno.</div>';
     return;
   }
-  const forti = vis.filter(u => u.livello === "forte");
-  const chicche = vis.filter(u => u.livello !== "forte");
+  // Prima i singoli, poi EP e album; in ognuno prima i pezzi forti, poi le chicche
+  const blocco = (titolo, lista) => lista.length ? `<h2><b>${titolo}</b> ${lista.length}</h2>` + lista.map(card).join("") : "";
+  const singoli = vis.filter(eSingolo), dischi = vis.filter(u => !eSingolo(u));
   $("#lista").innerHTML =
-    (forti.length ? `<h2><b>Pezzi forti</b> ${forti.length}</h2>` + forti.map(card).join("") : "") +
-    (chicche.length ? `<h2><b>Chicche di nicchia</b> ${chicche.length}</h2>` + chicche.map(card).join("") : "");
+    blocco("Singoli · pezzi forti", singoli.filter(u => u.livello === "forte")) +
+    blocco("Singoli · chicche di nicchia", singoli.filter(u => u.livello !== "forte")) +
+    blocco("EP e album · pezzi forti", dischi.filter(u => u.livello === "forte")) +
+    blocco("EP e album · chicche di nicchia", dischi.filter(u => u.livello !== "forte"));
 }
 
 function righePlaylist(soloSettimana) {
@@ -206,9 +226,20 @@ function card(u) {
   const cuore = piaciute.has(u.id);
   const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", u.etichetta, u.fan ? fanTxt(u.fan) + " fan" : ""].filter(Boolean).join(" · ");
   const cover = u.cover ? `<img class="cover" src="${esc(u.cover)}" alt="" loading="lazy">` : '<div class="cover">no cover</div>';
-  const play = u.traccia
-    ? `<button class="btn play" data-t="${u.traccia.id}" aria-label="Ascolta anteprima">▶ 30s</button>`
+  const disco = !eSingolo(u) && (u.pezzi || []).length;
+  const play = u.traccia && !disco
+    ? `<button class="btn play" data-t="${u.traccia.id}" data-lab="▶ 30s" aria-label="Ascolta anteprima">▶ 30s</button>`
     : "";
+  const pezzi = disco ? `<div class="pezzi">${u.pezzi.map((x, i) => {
+      const pid = u.id + ":" + x.id;
+      if (scartate.has(pid)) return `<div class="pezzo via"><span class="num">${i + 1}</span><span class="nome">${esc(x.titolo)}</span><button class="annulla" data-annulla="${esc(pid)}">annulla</button></div>`;
+      const c = piaciute.has(pid);
+      return `<div class="pezzo"><span class="num">${i + 1}</span>
+        <button class="btn play" data-t="${x.id}" data-lab="▶" aria-label="Ascolta ${esc(x.titolo)}">▶</button>
+        <span class="nome">${esc(x.titolo)}</span>
+        <button class="btn si ${c ? "on" : ""}" data-si="${esc(pid)}" aria-label="Mi piace">${c ? "♥" : "♡"}</button>
+        <button class="btn no" data-no="${esc(pid)}" aria-label="Non mi piace questa canzone">✕</button></div>`;
+    }).join("")}${u.link.deezer ? `<a class="tutte" href="${esc(u.link.deezer)}" target="_blank" rel="noopener">vedi tutte le ${u.brani} tracce</a>` : ""}</div>` : "";
   const altro = u.link.deezer ? `<a class="btn alt" href="${esc(u.link.deezer)}" target="_blank" rel="noopener">Deezer</a>`
               : u.link.musicbrainz ? `<a class="btn alt" href="${esc(u.link.musicbrainz)}" target="_blank" rel="noopener">Info</a>` : "";
   return `<article class="card">
@@ -226,10 +257,11 @@ function card(u) {
         <a class="btn alt" href="${esc(u.link.youtube)}" target="_blank" rel="noopener">YouTube</a>
         <a class="btn sc" href="https://soundcloud.com/search/people?q=${encodeURIComponent(u.artista)}" target="_blank" rel="noopener">SoundCloud</a>
         ${altro}
-        <button class="btn si ${cuore ? "on" : ""}" data-si="${esc(u.id)}" aria-label="Mi piace">${cuore ? "♥" : "♡"}</button>
-        <button class="btn no" data-no="${esc(u.id)}" aria-label="Non mi piace">✕</button>
+        ${disco ? "" : `<button class="btn si ${cuore ? "on" : ""}" data-si="${esc(u.id)}" aria-label="Mi piace">${cuore ? "♥" : "♡"}</button>`}
+        <button class="btn no" data-no="${esc(u.id)}" aria-label="Non mi piace (tutta l'uscita)">✕</button>
       </div>
-      ${u.traccia && u.brani > 1 ? `<div class="brano">anteprima: ${esc(u.traccia.titolo)}</div>` : ""}
+      ${pezzi}
+      ${u.traccia && u.brani > 1 && !disco ? `<div class="brano">anteprima: ${esc(u.traccia.titolo)}</div>` : ""}
     </div>
   </article>`;
 }
@@ -249,7 +281,7 @@ function anteprima(id) {
 
 function stop() {
   player.pause();
-  document.querySelectorAll(".btn.play.on").forEach(b => { b.classList.remove("on"); b.textContent = "▶ 30s"; });
+  document.querySelectorAll(".btn.play.on").forEach(b => { b.classList.remove("on"); b.textContent = b.dataset.lab || "▶ 30s"; });
   inRiproduzione = null;
 }
 
@@ -267,16 +299,17 @@ document.addEventListener("click", async e => {
   }
   if (si) {
     const id = si.dataset.si;
-    const u = DATI.giorni.flatMap(x => x.uscite).find(x => x.id === id);
+    const { u, pezzo } = trova(id);
     if (!u) return;
     if (piaciute.has(id)) {
       piaciute.delete(id);
       inviaVoto({ azione: "annulla", tipo: "si", id });
     } else {
-      const brano = u.traccia ? u.traccia.titolo : u.titolo;
+      const brano = pezzo ? pezzo.titolo : u.traccia ? u.traccia.titolo : u.titolo;
       piaciute.set(id, { id, artista: u.artista, brano, quando: Math.floor(Date.now() / 1000) });
       inviaVoto({ azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
-                  da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano });
+                  da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano,
+                  ...(pezzo ? { brano_id: pezzo.id } : {}) });
     }
     salvaPiaciute(); disegna(); return;
   }
@@ -284,13 +317,14 @@ document.addEventListener("click", async e => {
   if (s) { sezione = s.dataset.s; stop(); disegna(); scrollTo(0, 0); }
   if (no || annulla) {
     const id = (no || annulla).dataset.no || (no || annulla).dataset.annulla;
-    const u = DATI.giorni.flatMap(x => x.uscite).find(x => x.id === id);
+    const { u, pezzo } = trova(id);
     if (!u) return;
     if (no) {
-      if (inRiproduzione && u.traccia && String(u.traccia.id) === inRiproduzione) stop();
+      stop();
       scartate.add(id); appenaScartate.add(id);
       inviaVoto({ azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
-                  sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo });
+                  sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
+                  ...(pezzo ? { brano: pezzo.titolo, brano_id: pezzo.id } : {}) });
       if (piaciute.delete(id)) { inviaVoto({ azione: "annulla", tipo: "si", id }); salvaPiaciute(); }
     } else {
       scartate.delete(id); appenaScartate.delete(id);
@@ -307,7 +341,7 @@ document.addEventListener("click", async e => {
     try {
       player.src = await anteprima(id);
       await player.play();
-      if (inRiproduzione === id) { p.classList.add("on"); p.textContent = "■ stop"; }
+      if (inRiproduzione === id) { p.classList.add("on"); p.textContent = p.dataset.lab === "▶" ? "■" : "■ stop"; }
     } catch { p.textContent = "non disp."; inRiproduzione = null; }
   }
 });

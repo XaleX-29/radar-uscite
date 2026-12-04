@@ -73,9 +73,11 @@ TAG_MB = {  # tag MusicBrainz -> sezione
 
 # ---------------------------------------------------------------- gusti imparati da ✕ e ♥
 SCARTI, PIACIUTI = carica_voti()
-BLOCCATI = {norm_ for d in SCARTI for norm_ in [re.sub(r"[^a-z0-9]", "", d.get("artista", "").lower())] if norm_}
-BLOCCATI_ID = {str(d["artista_id"]) for d in SCARTI if d.get("artista_id")}
-PADRI_NO = Counter(str(d["padre"]) for d in SCARTI if d.get("padre"))
+# ✕ su un'uscita intera blocca l'artista; ✕ su una sola canzone di un album pesa solo su generi/tag
+SCARTI_USCITE = [d for d in SCARTI if not d.get("brano_id")]
+BLOCCATI = {norm_ for d in SCARTI_USCITE for norm_ in [re.sub(r"[^a-z0-9]", "", d.get("artista", "").lower())] if norm_}
+BLOCCATI_ID = {str(d["artista_id"]) for d in SCARTI_USCITE if d.get("artista_id")}
+PADRI_NO = Counter(str(d["padre"]) for d in SCARTI_USCITE if d.get("padre"))
 SEZ_GEN_NO = Counter((d.get("sez"), d.get("genere")) for d in SCARTI)
 PADRI_SI = Counter(str(d["padre"]) for d in PIACIUTI if d.get("padre"))
 SEZ_GEN_SI = Counter((d.get("sez"), d.get("genere")) for d in PIACIUTI)
@@ -307,7 +309,13 @@ def dettaglio_album(album_id):
     if not tracce:
         return None
     lead = max(tracce, key=lambda t: t.get("rank", 0))
-    return alb, lead
+    return alb, lead, tracce
+
+
+def migliori(tracce, n=3):
+    """I pezzi più ascoltati di un album/EP."""
+    return [{"id": t["id"], "titolo": t["title"]}
+            for t in sorted(tracce, key=lambda t: -t.get("rank", 0))[:n]]
 
 
 def uscite_artista(k, info, da, a):
@@ -324,7 +332,7 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     det = dettaglio_album(alb_breve["id"])
     if not det:
         return None
-    alb, lead = det
+    alb, lead, tracce = det
     gid = alb.get("genre_id", 0)
     if gid in GENERI_NO or TITOLI_NO.search(alb.get("title", "")):
         return None
@@ -373,6 +381,7 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         "voto": s,
         "livello": "forte" if s >= 55 else "chicca",
         "traccia": {"id": lead["id"], "titolo": lead["title"]},
+        "pezzi": migliori(tracce) if len(tracce) > 1 else [],
         "link": {
             "deezer": alb.get("link"),
             "spotify": "https://open.spotify.com/search/" + urllib.parse.quote(cerca),
