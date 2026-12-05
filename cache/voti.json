@@ -46,6 +46,33 @@
 "titolo": "Wie Beim Ersten Mal",
 "brano": "Wie Beim Ersten Mal",
 "quando": 1796422846
+},
+"TXz3bFp7jzu2": {
+"azione": "si",
+"id": "dz1142424701",
+"artista": "Vernex",
+"artista_id": "49958822",
+"padre": "57043",
+"sez": "scoperte",
+"da": "hyperpop",
+"genere": 106,
+"tags": [],
+"titolo": "LORD TRALALA",
+"brano": "LORD TRALALA",
+"quando": 1796485850
+},
+"WQt5o00bdCM2": {
+"azione": "si",
+"id": "dz1145686661:4411348431",
+"artista": "Santos Santana",
+"sez": "rap_scuro",
+"da": null,
+"genere": 116,
+"tags": [],
+"titolo": "silver",
+"brano": "dust2dust",
+"brano_id": 4411348431,
+"quando": 1796486340
 }
 }
 }
