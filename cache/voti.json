@@ -4,6 +4,48 @@
 "azione": "annulla",
 "id": "prova",
 "quando": 1796414876
+},
+"wWwzSgbAGpzV": {
+"azione": "si",
+"id": "dz1160911501",
+"artista": "Laylow",
+"sez": "rap_scuro",
+"da": null,
+"genere": 116,
+"tags": [],
+"titolo": "Intense",
+"brano": "EGLISE & GRILLZ",
+"quando": 1796415854
+},
+"MjBrx4DHOI3o": {
+"azione": "annulla",
+"tipo": "si",
+"id": "dz1160911501",
+"quando": 1796415864
+},
+"eTwhBswedHEo": {
+"azione": "si",
+"id": "dz1150169341",
+"artista": "Ethel Cain",
+"sez": "dark_club",
+"da": null,
+"genere": 85,
+"tags": [],
+"titolo": "Punish II",
+"brano": "Punish II",
+"quando": 1796422504
+},
+"wSrGW0BNyVy4": {
+"azione": "si",
+"id": "dz1148007401",
+"artista": "Tom Twers",
+"sez": "scoperte",
+"da": "dark_club",
+"genere": 132,
+"tags": [],
+"titolo": "Wie Beim Ersten Mal",
+"brano": "Wie Beim Ersten Mal",
+"quando": 1796422846
 }
 }
 }
