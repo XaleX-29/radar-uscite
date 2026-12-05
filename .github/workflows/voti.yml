@@ -29,5 +29,5 @@ jobs:
           git add cache/voti.json
           git diff --cached --quiet && exit 0
           git commit -m "Voti aggiornati"
-          git pull --rebase
+          git pull --rebase --autostash
           git push
