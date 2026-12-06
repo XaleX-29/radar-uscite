@@ -350,7 +350,7 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     if fan < (50 if info["livello"] == 0 else 250) and not any(norm(artista) == norm(d.get("artista", "")) for d in PIACIUTI):
         return None
     # Artisti seguiti: niente tag MusicBrainz, cercati per nome possono essere di un omonimo (es. Shiva)
-    tags = [] if info["livello"] == 0 else generi_artista(artista)
+    tags = [] if info["livello"] == 0 else info.get("tags") or generi_artista(artista)
     if tags:
         primi = set(tags[:3])
         if primi & TAG_VIETATI:
@@ -409,32 +409,99 @@ def pulisci(uscite):
     return list(per_artista.values())
 
 
-def da_musicbrainz(da, a, gia):
-    """Uscite di nicchia per tag. Poi provo a trovarle su Deezer per avere l'anteprima."""
-    out = []
-    visti = set()
-    for tag, sez in TAG_MB.items():
-        q = f'tag:"{tag}" AND firstreleasedate:[{da} TO {a}]'
-        url = "https://musicbrainz.org/ws/2/release-group/?" + urllib.parse.urlencode(
-            {"query": q, "fmt": "json", "limit": 50})
-        d = get_json(url, intervallo=1.2) or {}
-        for rg in d.get("release-groups", []):
-            artista = "".join(c.get("name", "") + c.get("joinphrase", "") for c in rg.get("artist-credit", []))
-            titolo = rg.get("title", "")
-            chiave = norm(artista + titolo)
-            if chiave in visti or artista.lower() in VIETATI:
-                continue
-            visti.add(chiave)
-            ris = dz("search/album", q=f'artist:"{artista}" album:"{titolo}"', limit=3) or {}
-            trovato = next((x for x in ris.get("data", []) if norm(x["title"]) == norm(titolo)), None)
-            if trovato:
-                if f"dz{trovato['id']}" in gia:
-                    continue
-                art = trovato.get("artist", {})
-                info = {"nome": art.get("name", artista), "sez": sez, "livello": 2, "fan": 0}
-                el = elemento(str(art.get("id")), info, trovato, fonte="MusicBrainz")
-                if el:
-                    out.append(el)
+MB_MINUTI = 15  # tempo massimo per MusicBrainz: se è lentissimo, il radar salva comunque il resto
+
+
+def mb_cerca(entita, query, scadenza, offset=0):
+    """Ricerca su MusicBrainz. Risponde spesso 503 (occupato): insisto. None se non ce la fa."""
+    url = f"https://musicbrainz.org/ws/2/{entita}/?" + urllib.parse.urlencode(
+        {"query": query, "fmt": "json", "limit": 100, "offset": offset})
+    for tentativo in range(8):
+        if time.time() > scadenza:
+            return None
+        time.sleep(1.2 + tentativo)  # max 1 richiesta al secondo
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception:
+            continue
+    return None
+
+
+def mb_uscite(da, a, scadenza):
+    """Tutte le uscite con data precisa tra da e a, un giorno alla volta. -> (uscite, ricerche perse)"""
+    trovate, perse = {}, 0
+    g, fine = dt.date.fromisoformat(da), dt.date.fromisoformat(a)
+    while g <= fine:
+        # Per MusicBrainz un'uscita datata solo "2026" vale per ogni giorno del 2026: la escludo
+        # togliendo quelle che valgono anche per un altro mese o un altro giorno dello stesso mese.
+        altro_mese = g.replace(month=1 if g.month > 6 else 12, day=15)
+        altro_giorno = g.replace(day=1 if g.day > 14 else 28)
+        base = f"firstreleasedate:{g} AND NOT firstreleasedate:{altro_mese} AND NOT firstreleasedate:{altro_giorno}"
+        # massimo 500 risultati per ricerca: il venerdì sono di più, quindi divido per tipo
+        for tipo in ("primarytype:single", "NOT primarytype:single"):
+            offset, totale = 0, 1
+            while offset < min(totale, 500):
+                d = mb_cerca("release-group", f"{base} AND {tipo}", scadenza, offset)
+                if d is None:
+                    perse += 1  # salto solo questa pagina, le altre le provo lo stesso
+                else:
+                    totale = d.get("count", 0)
+                    trovate.update({x["id"]: x for x in d.get("release-groups", [])})
+                offset += 100
+        g += dt.timedelta(days=1)
+    return list(trovate.values()), perse
+
+
+def mb_tag_artisti(ids, scadenza):
+    """Generi degli artisti, 50 per volta, con l'id esatto (niente omonimi). -> (tag, ricerche perse)"""
+    tag, perse = {}, 0
+    for i in range(0, len(ids), 50):
+        d = mb_cerca("artist", "arid:(" + " OR ".join(ids[i:i + 50]) + ")", scadenza)
+        if d is None:
+            perse += 1
+            continue
+        for x in d.get("artists", []):
+            voti = sorted((t for t in x.get("tags", []) if t.get("count", 0) > 0), key=lambda t: -t["count"])
+            tag[x["id"]] = [t["name"].lower() for t in voti][:5]
+    return tag, perse
+
+
+def stesso_nome(x, y):
+    return (norm(x) or x.casefold().strip()) == (norm(y) or y.casefold().strip())
+
+
+def da_musicbrainz(da, a, gia, pool):
+    """Uscite di nicchia: prendo tutte quelle del periodo, tengo i tuoi generi (tag dell'uscita o
+    dell'artista), poi le cerco su Deezer per avere copertina e anteprima."""
+    scadenza = time.time() + MB_MINUTI * 60
+    uscite, perse1 = mb_uscite(da, a, scadenza)
+    uscite = [x for x in uscite if x.get("artist-credit")]
+    tag_art, perse2 = mb_tag_artisti(sorted({x["artist-credit"][0]["artist"]["id"] for x in uscite}), scadenza)
+    print(f"  {len(uscite)} uscite su MusicBrainz, ricerche non riuscite: {perse1 + perse2}")
+    candidate, out, visti = 0, [], set()
+    for rg in uscite:
+        cred = rg["artist-credit"][0]
+        artista, titolo = cred.get("name") or cred["artist"]["name"], rg.get("title", "")
+        tags = [t["name"].lower() for t in rg.get("tags", []) if t.get("count", 0) > 0]
+        tags = list(dict.fromkeys(tags + tag_art.get(cred["artist"]["id"], [])))
+        sez = next((TAG_MB[t] for t in tags if t in TAG_MB), None)
+        if not sez or artista.lower() in VIETATI:
+            continue
+        candidate += 1
+        ris = dz("search/album", q=f'artist:"{artista}" album:"{titolo}"', limit=5) or {}
+        trovato = next((x for x in ris.get("data", []) if stesso_nome(x["title"], titolo)
+                        and stesso_nome(x.get("artist", {}).get("name", ""), artista)), None)
+        if not trovato or f"dz{trovato['id']}" in gia or trovato["id"] in visti:
+            continue
+        visti.add(trovato["id"])
+        k = str(trovato["artist"]["id"])
+        info = pool.get(k) or {"nome": artista, "sez": sez, "livello": 2, "fan": 0}
+        el = elemento(k, {**info, "tags": tags}, trovato, fonte="MusicBrainz")
+        if el and da <= (el["data"] or "") <= a:  # via le ristampe di roba vecchia
+            out.append(el)
+    print(f"  {candidate} nei tuoi generi, {len(visti)} trovate su Deezer e non ancora in pagina")
     return out
 
 
@@ -494,6 +561,8 @@ def notifica_playlist(settimana, url_pagina):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--giorni", type=int, default=2, help="quanti giorni indietro guardare")
+    ap.add_argument("--giorni-mb", type=int, default=7,
+                    help="giorni indietro su MusicBrainz (lì le uscite vengono aggiunte in ritardo)")
     ap.add_argument("--no-mb", action="store_true", help="salta MusicBrainz")
     args = ap.parse_args()
 
@@ -518,7 +587,8 @@ def main():
 
     if not args.no_mb:
         print("Cerco su MusicBrainz...")
-        mb = da_musicbrainz(da, a, gia | {x["id"] for x in nuovi})
+        da_mb = (oggi - dt.timedelta(days=args.giorni_mb)).isoformat()
+        mb = da_musicbrainz(da_mb, a, gia | {x["id"] for x in nuovi}, pool)
         nuovi += mb
         print(f"  {len(mb)} da MusicBrainz")
 

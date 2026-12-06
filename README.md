@@ -2,7 +2,7 @@
 
 Ogni mattina (06:30) GitHub fa girare `radar.py`, che:
 1. controlla le uscite nuove di ~3.000 artisti su Deezer (tuoi preferiti + simili + "scoperte");
-2. cerca uscite di nicchia per genere su MusicBrainz;
+2. cerca uscite di nicchia su MusicBrainz (ultimi 7 giorni, filtrate per i generi dell'artista);
 3. dà un voto (fan dell'artista + ascolti del brano) e divide in **Pezzi forti** / **Chicche di nicchia**;
 4. salva tutto in `docs/data.json` e manda una notifica al telefono (app ntfy).
 
