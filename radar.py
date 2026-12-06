@@ -40,7 +40,7 @@ VIETATI = {"frah quintale", "coez", "franco126", "calcutta", "chiello", "carl br
            "dimartino", "pinguini tattici nucleari", "lda", "olly", "the zen circus", "zen circus",
            "burial", "dargen d'amico", "brunori sas", "cosmo", "motta", "ex-otago", "canova"}
 # Titoli da scartare: Natale, live, ristampe
-TITOLI_NO = re.compile(r"christmas|xmas|weihnacht|natale|navidad|no[eë]l|santa|live at|\(live|live in |"
+TITOLI_NO = re.compile(r"christmas|xmas|weihnacht|natale|navidad|no[eë]l|\bsanta(?:'s|’s| claus| baby| tell me| is coming)\b|live at|\(live|live in |"
                        r"anniversary|karaoke|sped up|slowed|lullab|kinderl", re.I)
 # Generi Deezer esclusi: Jazz, Country, Salsa, Classica, Bambini, Blues, Cumbia, Reggaeton, Reggae, Folk, Soul&Funk
 GENERI_NO = {129, 84, 67, 98, 95, 153, 71, 122, 144, 466, 169, 173, 81, 16, 2, 197}
@@ -319,7 +319,8 @@ def migliori(tracce, n=3):
 
 
 def uscite_artista(k, info, da, a):
-    d = dz(f"artist/{k}/albums", limit=6)
+    # Deezer NON ordina per data: con un limite basso si perdono le uscite nuove
+    d = dz(f"artist/{k}/albums", limit=100)
     out = []
     for alb in (d or {}).get("data", []):
         rd = alb.get("release_date", "")
