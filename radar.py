@@ -349,7 +349,8 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         fan = (dz(f"artist/{k}") or {}).get("nb_fan", 0)
     if fan < (50 if info["livello"] == 0 else 250) and not any(norm(artista) == norm(d.get("artista", "")) for d in PIACIUTI):
         return None
-    tags = generi_artista(artista)
+    # Artisti seguiti: niente tag MusicBrainz, cercati per nome possono essere di un omonimo (es. Shiva)
+    tags = [] if info["livello"] == 0 else generi_artista(artista)
     if tags:
         primi = set(tags[:3])
         if primi & TAG_VIETATI:
