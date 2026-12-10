@@ -73,6 +73,22 @@
 "brano": "dust2dust",
 "brano_id": 4411348431,
 "quando": 1796486340
+},
+"z6vYxVAEkKLW": {
+"azione": "no",
+"id": "dz1160572001",
+"artista": "Simple Minds",
+"artista_id": "2454",
+"padre": "545",
+"sez": "dark_club",
+"genere": 152,
+"tags": [
+"new wave",
+"rock",
+"post-punk"
+],
+"titolo": "Our Secrets Are the Same",
+"quando": 1796851989
 }
 }
 }
