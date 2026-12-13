@@ -89,6 +89,36 @@
 ],
 "titolo": "Our Secrets Are the Same",
 "quando": 1796851989
+},
+"49FC0H3Wifnr": {
+"azione": "no",
+"id": "dz1164172362",
+"artista": "Rapi Dhillon",
+"artista_id": "116467",
+"padre": "1398388",
+"sez": "scoperte",
+"genere": 116,
+"tags": [],
+"titolo": "Boot",
+"quando": 1797102182
+},
+"B9UPqmqfKVIc": {
+"azione": "si",
+"id": "dz1139567801",
+"artista": "Showtek",
+"artista_id": "271922",
+"padre": null,
+"sez": "dark_club",
+"da": null,
+"genere": 113,
+"tags": [
+"electro house",
+"edm",
+"progressive house"
+],
+"titolo": "Losing Myself",
+"brano": "Losing Myself",
+"quando": 1797103730
 }
 }
 }
