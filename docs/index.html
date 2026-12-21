@@ -57,6 +57,12 @@
 
   h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding: 34px var(--lato) 14px; }
   h2 span { color: var(--sec); font-weight: 600; margin-left: 4px; }
+  /* sezioni: linea a tutta griglia, molto spazio sopra, titolo grande */
+  .sezione h2 { font-size: 32px; font-weight: 800; line-height: 1.1; padding: 0; }
+  .testata { display: flex; align-items: center; justify-content: space-between; padding: 30px var(--lato) 18px; }
+  .sezione + .sezione { margin-top: 56px; }
+  .sezione + .sezione .testata { padding-top: 24px; position: relative; }
+  .sezione + .sezione .testata::before { content: ""; position: absolute; top: 0; left: var(--lato); right: var(--lato); height: 1px; background: rgba(255,255,255,.2); }
 
   .vetrina { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
              padding: 0 var(--lato); scroll-padding: 0 var(--lato); }
@@ -150,6 +156,7 @@
     :root { --lato: 40px; }
     h1 { font-size: 52px; }
     h2 { font-size: 30px; }
+    .sezione h2 { font-size: 40px; }
     .griglia { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 36px 24px; }
     .vetrina { gap: 24px; }
     dialog { inset: 0; margin: auto; border-radius: 28px; height: fit-content; }
@@ -163,7 +170,7 @@
     .pagina { max-width: none; }
     .filtri, #barra { display: none; }
     .cima { position: sticky; top: 0; z-index: 15; height: 56px; padding: 0 var(--lato); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid transparent; transition: background .2s, border-color .2s; }
-    .giu .cima { background: rgba(18,18,19,.78); border-color: rgba(255,255,255,.09); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+    .giu .cima { background: rgba(18,18,19,.94); border-color: rgba(255,255,255,.09); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
     /* il segno del panino (non il suo bordo invisibile) cade sulla linea del margine */
     .panino { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -14px; border-radius: 10px; font-size: 22px; flex: none; }
     .panino:hover { background: rgba(255,255,255,.09); }
@@ -192,12 +199,17 @@
     .lato p { margin-top: auto; padding: 20px 12px 0; font-size: 13px; color: var(--sec); }
 
     header { padding-top: 32px; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
-    h1 { font-size: 44px; font-weight: 700; }
+    h1 { font-size: 60px; font-weight: 800; }
     .onda { margin: 0 -7px 0 0; padding: 0; flex: none; }  /* l'ultima barra finisce sul margine destro */
     .giorno { width: 42px; }
-    .testata { display: flex; align-items: center; justify-content: space-between; padding: 40px var(--lato) 16px; }
+    .testata { padding: 40px var(--lato) 24px; }
     h2 { font-size: 24px; padding: 40px var(--lato) 16px; }
-    .testata h2 { padding: 0; }
+    .sezione h2 { font-size: 44px; letter-spacing: -.03em; padding: 0; }
+    .sezione + .sezione { margin-top: 96px; }
+    .sezione + .sezione .testata { padding-top: 32px; }
+    /* nome della sezione in cui sei, sempre visibile nella barra in alto */
+    .qui { font-weight: 600; color: var(--sec); white-space: nowrap; margin-left: 9px; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.25); line-height: 1.1; }
+    .qui b { color: var(--text); font-weight: 600; }
     .frecce { display: flex; gap: 8px; }
     .frecce svg { font-size: 19px; }
     .frecce .sx svg { transform: scaleX(-1); }
@@ -273,7 +285,7 @@
 <nav class="lato" id="lato" aria-label="Menu"></nav>
 <div class="alone" id="alone"></div>
 <div class="cima">
-  <div class="marchio"><button class="panino" id="panino" data-menu aria-label="Apri il menu" aria-expanded="false" aria-controls="lato"><svg aria-hidden="true"><use href="#menu"/></svg></button>RADAR</div>
+  <div class="marchio"><button class="panino" id="panino" data-menu aria-label="Apri il menu" aria-expanded="false" aria-controls="lato"><svg aria-hidden="true"><use href="#menu"/></svg></button>RADAR<span class="qui" id="qui" hidden></span></div>
   <nav class="schede" id="schede" aria-label="Pagine"><button data-vista="uscite">Uscite</button><button data-vista="playlist">Playlist</button></nav>
   <div class="passo" id="passo"></div>
 </div>
@@ -381,7 +393,7 @@ function disegna() {
   if (!DATI) return;
   disegnaBarra();
   $("#filtri").hidden = $("#giorni").hidden = $("#passo").hidden = vista === "playlist";
-  if (vista === "playlist") return disegnaPlaylist();
+  if (vista === "playlist") { disegnaPlaylist(); return segnaSezione(); }
   const g = DATI.giorni[giorno];
   $("#titolo").textContent = g ? nomeGiorno(g.data) : "Uscite";
   // Calendario a onda: da sinistra (vecchio) a destra (oggi); più alta la barra, più uscite quel giorno
@@ -412,15 +424,23 @@ function disegna() {
   if (colore) $("#alone").style.setProperty("--c", `url("${encodeURI(colore)}")`);
   const resto = vis.filter(u => !top.includes(u));
   const singoli = resto.filter(eSingolo), dischi = resto.filter(u => !eSingolo(u));
-  const blocco = (titolo, lista) => lista.length ? `<h2>${titolo} <span>${lista.length}</span></h2><div class="griglia">${lista.map(u => card(u, 500)).join("")}</div>` : "";
+  const blocco = (titolo, lista) => lista.length ? `<section class="sezione" data-nome="${titolo}" data-n="${lista.length}"><div class="testata"><h2>${titolo} <span>${lista.length}</span></h2></div><div class="griglia">${lista.map(u => card(u, 500)).join("")}</div></section>` : "";
   $("#lista").innerHTML =
-    (top.length ? `<div class="testata"><h2>In evidenza</h2><div class="frecce"><button class="tondo sx" data-scorri="-1" aria-label="Indietro">${ic("avanti")}</button><button class="tondo" data-scorri="1" aria-label="Avanti">${ic("avanti")}</button></div></div><div class="vetrina">${top.map(u => card(u, 1000)).join("")}</div>` : "") +
-    blocco("Altri singoli forti", singoli.filter(u => u.livello === "forte")) +
+    (top.length ? `<section class="sezione" data-nome="In evidenza" data-n="${top.length}"><div class="testata"><h2>In evidenza</h2><div class="frecce"><button class="tondo sx" data-scorri="-1" aria-label="Indietro">${ic("avanti")}</button><button class="tondo" data-scorri="1" aria-label="Avanti">${ic("avanti")}</button></div></div><div class="vetrina">${top.map(u => card(u, 1000)).join("")}</div></section>` : "") +
+    blocco("Singoli forti", singoli.filter(u => u.livello === "forte")) +
     blocco("Singoli di nicchia", singoli.filter(u => u.livello !== "forte")) +
-    blocco("Altri album ed EP forti", dischi.filter(u => u.livello === "forte")) +
+    blocco("Album ed EP forti", dischi.filter(u => u.livello === "forte")) +
     blocco("Album ed EP di nicchia", dischi.filter(u => u.livello !== "forte"));
-  sincronizza();
+  sincronizza(); segnaSezione();
 }
+// Nella barra in alto (computer): la sezione che stai scorrendo, appena il suo titolo esce dallo schermo
+function segnaSezione() {
+  const s = [...document.querySelectorAll(".sezione")].filter(x => x.querySelector("h2").getBoundingClientRect().bottom < 56).pop();
+  const testo = s ? `<b>${esc(s.dataset.nome)}</b> ${s.dataset.n}` : "";
+  if ($("#qui").dataset.t !== testo) { $("#qui").dataset.t = testo; $("#qui").innerHTML = testo; $("#qui").hidden = !testo; }
+}
+let inCoda = false;
+addEventListener("scroll", () => { if (!inCoda) { inCoda = true; requestAnimationFrame(() => { inCoda = false; segnaSezione(); }); } }, { passive: true });
 
 const tastoPlay = (t, cl = "tondo") => `<button class="${cl} play" data-t="${esc(t.id)}" aria-label="Ascolta ${esc(t.titolo)}">${ic("play", "i-play")}${ic("stop", "i-stop")}</button>`;
 const tastoSi = id => { const c = piaciute.has(id); return `<button class="tondo si" data-si="${esc(id)}" aria-pressed="${c}" aria-label="Mi piace">${ic(c ? "cuorepieno" : "cuore")}</button>`; };
