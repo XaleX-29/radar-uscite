@@ -119,6 +119,316 @@
 "titolo": "Losing Myself",
 "brano": "Losing Myself",
 "quando": 1797103730
+},
+"dce13757-eb1c-4067-ba84-bd0316a869f0": {
+"azione": "no",
+"id": "dz1139515291:4393676671",
+"artista": "Markus Schulz",
+"artista_id": "6234",
+"padre": "13216",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "Best of UV 2026",
+"brano": "Paradise (Quivver Extended Remix)",
+"brano_id": 4393676671,
+"quando": 1797894649
+},
+"fc6a3538-fb11-4919-b590-09234ec96326": {
+"azione": "no",
+"id": "dz1139515291",
+"artista": "Markus Schulz",
+"artista_id": "6234",
+"padre": "13216",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "Best of UV 2026",
+"quando": 1797894650
+},
+"4fb8b259-a1ba-4fa9-906d-ead16effe71d": {
+"azione": "no",
+"id": "dz1171479532",
+"artista": "Snakehips",
+"artista_id": "436233",
+"padre": "1209072",
+"sez": "scoperte",
+"genere": 132,
+"tags": [
+"electronic",
+"pop",
+"hip hop"
+],
+"titolo": "Summer Fade (Channel Tres Remix)",
+"quando": 1797894659
+},
+"e12581c9-ea21-4f6b-83ec-511ade435514": {
+"azione": "no",
+"id": "dz1170877572",
+"artista": "Staarz",
+"artista_id": "155230742",
+"padre": null,
+"sez": "hyperpop",
+"genere": -1,
+"tags": [],
+"titolo": "I SWEAR",
+"quando": 1797894659
+},
+"ad60d008-dcf7-4344-a309-40394799e7a9": {
+"azione": "no",
+"id": "dz1157049101",
+"artista": "Sizem",
+"artista_id": "66683702",
+"padre": "179417427",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "Nur Chaos und Kickdrums",
+"quando": 1797894659
+},
+"cc26ef19-1bca-4534-b8c7-6dd1d352e943": {
+"azione": "no",
+"id": "dz1154201491",
+"artista": "This Eternal Decay",
+"artista_id": "52201822",
+"padre": null,
+"sez": "dark_club",
+"genere": 106,
+"tags": [
+"dark wave",
+"synth-pop",
+"industrial"
+],
+"titolo": "Kiss Me I'm Dying (Goth Club Mix)",
+"quando": 1797894660
+},
+"014cc2c7-a30b-4a13-8ae6-8e3db2ab38bb": {
+"azione": "no",
+"id": "dz1166961082",
+"artista": "Djalil Palermo",
+"artista_id": "1398388",
+"padre": "75826",
+"sez": "scoperte",
+"genere": -1,
+"tags": [],
+"titolo": "Nethala fi Rassi",
+"quando": 1797894660
+},
+"a8612328-073e-45b8-808f-941d1a6c20de": {
+"azione": "no",
+"id": "dz1169281462",
+"artista": "Skone",
+"artista_id": "6881291",
+"padre": "69814182",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "The 953 Eyes of The Wind (Errances Sonores - India)",
+"quando": 1797894661
+},
+"fe5b76e4-ac62-4d15-b4ca-ce2c53ef1078": {
+"azione": "no",
+"id": "dz1167275582",
+"artista": "RAIZHELL",
+"artista_id": "203899527",
+"padre": "125722472",
+"sez": "scoperte",
+"genere": 113,
+"tags": [],
+"titolo": "BREAK IT DOWN",
+"quando": 1797894661
+},
+"1c257c5d-4b66-441c-8479-7181a833b2ec": {
+"azione": "no",
+"id": "dz1162913362",
+"artista": "Hollow",
+"artista_id": "59180",
+"padre": "112133452",
+"sez": "scoperte",
+"genere": -1,
+"tags": [],
+"titolo": "EASE STRESS",
+"quando": 1797894661
+},
+"62f55f41-f852-4f03-ab5e-eba1bc5494e3": {
+"azione": "no",
+"id": "dz1169085162",
+"artista": "New York",
+"artista_id": "347573",
+"padre": "5476735",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "Take My Hand (Original Mix)",
+"quando": 1797894662
+},
+"31e7ab0a-c120-4323-b90a-e9a0214bdd39": {
+"azione": "no",
+"id": "dz1167775252",
+"artista": "Tream",
+"artista_id": "13258027",
+"padre": "110112552",
+"sez": "scoperte",
+"genere": 132,
+"tags": [],
+"titolo": "LEBENSLANG (REMIX)",
+"quando": 1797894662
+},
+"7372c431-b45d-4a95-a904-e9bacdb631a3": {
+"azione": "no",
+"id": "dz1167222712",
+"artista": "Garry Sandhu",
+"artista_id": "987126",
+"padre": "5261849",
+"sez": "scoperte",
+"genere": 132,
+"tags": [],
+"titolo": "Aura",
+"quando": 1797894663
+},
+"b8b93c80-62bc-4116-8369-26ca9254abc9": {
+"azione": "no",
+"id": "dz1171821962",
+"artista": "SaagiGotIt",
+"artista_id": "112916302",
+"padre": "987312",
+"sez": "rap_scuro",
+"genere": 116,
+"tags": [],
+"titolo": "Metronome (feat. Westside Boogie)",
+"quando": 1797894663
+},
+"fe10ec99-4a43-4e5e-b7b1-35cc0d41b30e": {
+"azione": "no",
+"id": "dz1173645342",
+"artista": "Sustance",
+"artista_id": "5612134",
+"padre": "65899962",
+"sez": "scoperte",
+"genere": 116,
+"tags": [
+"drum and bass"
+],
+"titolo": "Flow Deluxe",
+"quando": 1797894664
+},
+"1012de01-8464-4577-99ce-eeea5fe30c51": {
+"azione": "no",
+"id": "dz1164298152",
+"artista": "Mike Williams",
+"artista_id": "639504",
+"padre": "5565220",
+"sez": "scoperte",
+"genere": 106,
+"tags": [
+"house",
+"electronic",
+"pop"
+],
+"titolo": "Crying At The Discoteque (Robbie Mendez VIP Mix)",
+"quando": 1797894664
+},
+"fbfb52e3-6c72-4dc9-8fd0-b76e5d2edec5": {
+"azione": "no",
+"id": "dz1173612402",
+"artista": "The Essence",
+"artista_id": "146863",
+"padre": "210653",
+"sez": "dark_club",
+"genere": 106,
+"tags": [
+"post-punk",
+"dream pop",
+"new wave"
+],
+"titolo": "Есенин 5 (Remastered 2026)",
+"quando": 1797894664
+},
+"0028fb68-7da1-497f-aeca-5ea9d2a64041": {
+"azione": "no",
+"id": "dz1173640802",
+"artista": "Ochre",
+"artista_id": "63905",
+"padre": "1623788",
+"sez": "scoperte",
+"genere": 106,
+"tags": [
+"electronic",
+"idm",
+"ambient"
+],
+"titolo": "Capricornus (Edit)",
+"quando": 1797894665
+},
+"7231f077-97b3-4e53-93a9-3ed98e6bcf6d": {
+"azione": "no",
+"id": "dz1168552612",
+"artista": "Zafrir",
+"artista_id": "49297332",
+"padre": "1216682",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "DO RE MI (feat. KOLOT TELMA)",
+"quando": 1797894665
+},
+"7bde25e4-3454-4c0a-a7de-b145de4cea56": {
+"azione": "no",
+"id": "dz1159915831",
+"artista": "MAGNAVOLT",
+"artista_id": "9573070",
+"padre": "78420182",
+"sez": "scoperte",
+"genere": 106,
+"tags": [
+"synthwave"
+],
+"titolo": "Seeker",
+"quando": 1797894666
+},
+"d255b62c-ea9a-4db4-9e73-6a47a1163835": {
+"azione": "no",
+"id": "dz1162701572",
+"artista": "Elro",
+"artista_id": "10935240",
+"padre": "7586590",
+"sez": "scoperte",
+"genere": 116,
+"tags": [
+"lo-fi hip hop",
+"instrumental",
+"chillwave"
+],
+"titolo": "Uber",
+"quando": 1797894666
+},
+"9cdb6837-7c74-4233-9b9c-423fff1343be": {
+"azione": "si",
+"id": "dz1172502622",
+"artista": "Madame",
+"artista_id": "57573792",
+"padre": null,
+"sez": "trap_it",
+"da": null,
+"genere": 116,
+"tags": [],
+"titolo": "IO E TE",
+"brano": "IO E TE",
+"quando": 1797894667
+},
+"27155617-39bb-4458-b9f6-dd5c0c5c29a9": {
+"azione": "si",
+"id": "dz1156985521",
+"artista": "Anna Grey",
+"artista_id": "142453552",
+"padre": "128598602",
+"sez": "scoperte",
+"da": "dark_club",
+"genere": 132,
+"tags": [],
+"titolo": "Aschemeer",
+"brano": "Aschemeer",
+"quando": 1797894667
 }
 }
 }
