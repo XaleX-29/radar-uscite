@@ -3,124 +3,265 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RADAR">
 <title>RADAR — uscite del giorno</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230a0a0a'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23d4ff3a' stroke-width='6'/><circle cx='50' cy='50' r='8' fill='%23d4ff3a'/></svg>">
+<link rel="icon" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
 <style>
   :root {
-    --bg: #0a0a0a; --panel: #141414; --line: #262626; --text: #f2f2f2;
-    --muted: #8a8a8a; --acid: #d4ff3a; --hot: #ff3b3b;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
-    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    color-scheme: dark;
+    --bg: #000; --su: #1c1c1e; --su2: #2c2c2e; --text: #fff; --sec: #98989f; --line: rgba(84,84,88,.55);
+    --rosa: #ff4560; --vetro: rgba(38,38,40,.72); --bordo: rgba(255,255,255,.12); --foglio: #1c1c1e;
+    --ombra: 0 10px 34px rgba(0,0,0,.55); --lato: 20px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); font-family: var(--sans);
-         -webkit-font-smoothing: antialiased; padding-bottom: env(safe-area-inset-bottom); }
-  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); font: 17px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+         -webkit-font-smoothing: antialiased; padding-bottom: calc(env(safe-area-inset-bottom) + 190px); }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
   a { color: inherit; text-decoration: none; }
+  svg { width: 1em; height: 1em; fill: currentColor; display: block; flex: none; }
+  :focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+  .riga1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  header { position: sticky; top: 0; z-index: 5; background: rgba(10,10,10,.92);
-           backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-           border-bottom: 1px solid var(--line); padding: calc(env(safe-area-inset-top) + 14px) 16px 0; }
-  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  h1 { font-family: var(--mono); font-size: 22px; letter-spacing: .18em; font-weight: 700; }
-  h1 span { color: var(--acid); }
-  .agg { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .pagina { max-width: 1320px; margin: 0 auto; }
+  header { padding: calc(env(safe-area-inset-top) + 28px) var(--lato) 6px; }
+  .agg { font-size: 15px; font-weight: 600; color: var(--sec); }
+  h1 { font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -.025em; }
+  h1::first-letter { text-transform: uppercase; }
 
-  .scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 12px 0; }
+  .filtri { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: env(safe-area-inset-top) 0 10px; }
+  .scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px var(--lato) 0; scroll-padding: var(--lato); }
   .scroll::-webkit-scrollbar { display: none; }
-  .chip { flex: none; font-family: var(--mono); font-size: 12px; text-transform: uppercase;
-          letter-spacing: .06em; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px;
-          color: var(--muted); white-space: nowrap; }
-  .chip[aria-pressed="true"] { background: var(--acid); border-color: var(--acid); color: #000; }
-  .chip .n { opacity: .6; margin-left: 4px; }
-  #giorni { padding-top: 10px; padding-bottom: 0; }
-  #giorni .chip { border-radius: 4px; }
+  .chip { flex: none; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--su); font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .chip .n { color: var(--sec); font-weight: 500; margin-left: 6px; }
+  .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+  .chip[aria-pressed="true"] .n { color: inherit; opacity: .65; }
+  .giorno { flex: none; width: 58px; padding: 8px 0 9px; border-radius: 16px; text-align: center; }
+  .giorno small { display: block; font-size: 13px; font-weight: 600; color: var(--sec); }
+  .giorno b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+  .giorno[aria-pressed="true"] { background: var(--rosa); color: #fff; }
+  .giorno[aria-pressed="true"] small { color: #fff; }
 
-  main { max-width: 760px; margin: 0 auto; padding: 8px 16px 60px; }
-  h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
-       color: var(--muted); margin: 22px 0 10px; display: flex; gap: 8px; align-items: center; }
-  h2::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  h2 b { color: var(--text); }
+  h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding: 34px var(--lato) 14px; }
+  h2 span { color: var(--sec); font-weight: 600; margin-left: 4px; }
 
-  .card { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 12px 0;
-          border-bottom: 1px solid var(--line); }
-  .cover { width: 84px; height: 84px; border-radius: 4px; background: var(--panel); object-fit: cover;
-           display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: var(--muted); }
-  .info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .art { font-weight: 700; font-size: 16px; line-height: 1.2; }
-  .tit { font-size: 15px; line-height: 1.25; color: #d6d6d6; }
-  .meta { font-family: var(--mono); font-size: 11px; color: var(--muted); line-height: 1.5;
-          white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tag { display: inline-block; font-family: var(--mono); font-size: 10px; text-transform: uppercase;
-         letter-spacing: .05em; padding: 2px 6px; border-radius: 3px; margin-right: 4px;
-         border: 1px solid var(--line); color: var(--muted); }
-  .tag.pref { border-color: var(--acid); color: var(--acid); }
-  .voto { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--muted); }
-  .voto i { display: block; width: 60px; height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
-  .voto i b { display: block; height: 100%; background: var(--acid); }
+  .vetrina { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+             padding: 0 var(--lato); scroll-padding: 0 var(--lato); }
+  .vetrina::-webkit-scrollbar { display: none; }
+  .vetrina .card { flex: none; width: min(84vw, 440px); scroll-snap-align: start; }
+  .griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding: 0 var(--lato); }
 
-  .azioni { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-  .btn { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
-         padding: 8px 12px; border-radius: 4px; border: 1px solid var(--line); display: inline-flex;
-         align-items: center; gap: 6px; min-height: 36px; }
-  .btn.play { border-color: var(--acid); color: var(--acid); }
-  .btn.play.on { background: var(--acid); color: #000; }
-  .btn.sp { border-color: #1ed760; color: #1ed760; }
-  .btn.alt { color: var(--muted); }
-  .btn.sc { border-color: #ff5500; color: #ff5500; }
-  .btn.no { border-color: var(--hot); color: var(--hot); }
-  .btn.si { border-color: #ff4fa3; color: #ff4fa3; margin-left: auto; }
-  .btn.si.on { background: #ff4fa3; color: #000; }
-  .azioni .btn.si, .azioni .btn.no { font-size: 18px; min-width: 44px; justify-content: center; padding: 6px 10px; }
-  .pl-azioni .btn.si { margin-left: 0; }
-  .generi { font-family: var(--mono); font-size: 10px; color: #b5b5b5; }
-  #giorni .chip.pl { border-color: #ff4fa3; color: #ff4fa3; }
-  #giorni .chip.pl[aria-pressed="true"] { background: #ff4fa3; color: #000; }
-  .pl-riga { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; display: flex; justify-content: space-between; gap: 10px; }
-  .pl-riga small { font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
-  .pl-azioni { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
-  .spiega { font-family: var(--mono); font-size: 12px; color: var(--muted); line-height: 1.7; }
-  .scartata { display: flex; justify-content: space-between; align-items: center; padding: 12px 0;
-              border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--muted); }
-  .scartata button { color: var(--text); text-decoration: underline; font-size: 12px; font-family: var(--mono); }
-  .brano { font-family: var(--mono); font-size: 10px; color: var(--muted); }
-  .pezzi { margin-top: 8px; border-top: 1px solid var(--line); }
-  .pezzo { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1c1c1c; }
-  .pezzo .nome { flex: 1; min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pezzo .num { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 14px; }
-  .pezzo .btn { min-height: 32px; padding: 4px 9px; font-size: 13px; }
-  .pezzo .btn.si, .pezzo .btn.no { font-size: 16px; min-width: 38px; justify-content: center; margin-left: 0; }
-  .pezzo.via .nome { color: var(--muted); text-decoration: line-through; }
-  .pezzo.via button.annulla { font-family: var(--mono); font-size: 11px; text-decoration: underline; color: var(--text); }
-  .tutte { font-family: var(--mono); font-size: 11px; color: var(--muted); text-decoration: underline; display: inline-block; margin-top: 6px; }
+  .card { min-width: 0; }
+  .quadro { position: relative; }
+  .apri { display: block; width: 100%; }
+  .cover { display: grid; place-items: center; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--su); color: var(--sec);
+           box-shadow: 0 0 0 .5px var(--bordo); font-size: 48px; }
+  .vetrina .cover { border-radius: 18px; }
+  .testi { padding-top: 10px; }
+  .tit { font-size: 17px; font-weight: 600; }
+  .art { font-size: 16px; color: var(--sec); }
+  .vetrina .tit { font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+  .vetrina .art { font-size: 19px; }
+  .occhiello { font-size: 13px; font-weight: 600; color: var(--sec); }
+  .occhiello.pref { color: var(--rosa); }
 
-  .vuoto { color: var(--muted); font-family: var(--mono); font-size: 13px; padding: 40px 0; text-align: center; line-height: 1.7; }
-  footer { font-family: var(--mono); font-size: 10px; color: #555; text-align: center; padding: 20px; line-height: 1.6; }
+  .tondo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--su); font-size: 20px; flex: none; }
+  .tondo.si { color: var(--rosa); }
+  .tondo.no { color: var(--sec); }
+  .play { transition: transform .15s; }
+  .play:active, .tondo:active { transform: scale(.92); }
+  .quadro .play { position: absolute; right: 10px; bottom: 10px; background: rgba(30,30,30,.6); color: #fff;
+                  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+  .vetrina .quadro .play { width: 64px; height: 64px; font-size: 28px; right: 16px; bottom: 16px; }
+  .play .i-stop, .play.on .i-play { display: none; }
+  .play.on .i-stop { display: block; }
+  .play.attesa { opacity: .5; }
+  .voti { display: flex; gap: 10px; padding-top: 10px; }
+  .vetrina .voti .tondo { width: 52px; height: 52px; font-size: 23px; }
+  .via { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; aspect-ratio: 1; border-radius: 14px; background: var(--su);
+         color: var(--sec); text-align: center; padding: 14px; font-size: 15px; }
+  .annulla { color: var(--rosa); font-weight: 600; min-height: 44px; padding: 0 12px; }
+
+  .vuoto { color: var(--sec); padding: 70px 30px; text-align: center; font-size: 18px; line-height: 1.45; }
+  footer { font-size: 13px; color: var(--sec); padding: 50px var(--lato) 0; line-height: 1.5; }
+
+  /* barra e lettore in vetro */
+  .basso { position: fixed; z-index: 10; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 14px); display: grid; justify-items: center; gap: 10px; padding: 0 14px; pointer-events: none; }
+  .vetro { pointer-events: auto; background: var(--vetro); border: .5px solid var(--bordo); box-shadow: var(--ombra);
+           -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
+  .barra { display: flex; padding: 5px; border-radius: 36px; }
+  .barra button { width: 118px; padding: 8px 0 7px; border-radius: 31px; display: grid; justify-items: center; gap: 3px; font-size: 12px; font-weight: 600; }
+  .barra svg { font-size: 25px; }
+  .barra button[aria-pressed="true"] { color: var(--rosa); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .lettore { position: relative; overflow: hidden; width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 10px; border-radius: 22px; }
+  .lettore[hidden] { display: none; }
+  .lettore img { width: 50px; height: 50px; border-radius: 9px; object-fit: cover; }
+  .lettore .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+  .lettore .t small { display: block; font-size: 14px; font-weight: 400; color: var(--sec); }
+  .lettore .tondo { background: none; font-size: 24px; }
+  .lettore i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--rosa); }
+
+  /* scheda dell'uscita */
+  dialog { border: 0; color: var(--text); background: var(--foglio); position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: 93dvh; margin: 0 auto;
+           border-radius: 28px 28px 0 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px calc(env(safe-area-inset-bottom) + 30px); }
+  dialog[open] { animation: sale .32s cubic-bezier(.2,.8,.2,1); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  @keyframes sale { from { transform: translateY(60%); opacity: .3; } }
+  dialog .tondo { background: var(--su2); }
+  .chiudi { position: absolute; right: 16px; top: 16px; color: var(--sec); }
+  .s-cover { width: min(66vw, 300px); margin: 14px auto 0; display: block; box-shadow: var(--ombra); border-radius: 16px; }
+  .s-testa { text-align: center; padding: 20px 0 18px; }
+  .s-testa h3 { font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
+  .s-testa .a { font-size: 21px; color: var(--rosa); padding-top: 3px; }
+  .s-testa .m { font-size: 14px; color: var(--sec); padding-top: 6px; }
+  .s-azioni { display: flex; gap: 10px; }
+  .s-azioni .tondo { width: 54px; height: 54px; font-size: 24px; }
+  .pieno { flex: 1; min-height: 54px; border-radius: 27px; background: var(--su2); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; color: var(--rosa); }
+  .gruppo { font-size: 20px; font-weight: 700; padding: 26px 0 6px; }
+  .voce { display: flex; align-items: center; gap: 10px; min-height: 58px; border-bottom: .5px solid var(--line); }
+  .voce:last-child { border-bottom: 0; }
+  .voce .nome { flex: 1; min-width: 0; }
+  .voce.scartato .nome { color: var(--sec); text-decoration: line-through; }
+  .voce .dx { color: var(--sec); text-align: right; }
+  .voce svg.freccia { color: var(--sec); font-size: 18px; }
+
+  .pl { padding: 0 var(--lato); max-width: 760px; }
+  .pl ol { list-style-position: inside; color: var(--sec); line-height: 1.7; padding: 6px 0 18px; }
+  .pl-azioni { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pl-azioni .pieno { background: var(--su); flex: 1 1 200px; }
+  .pl-azioni .pieno.primo { background: #d91c38; color: #fff; }
+  .pl h2 { padding-left: 0; }
 
   @media (min-width: 700px) {
-    .card { grid-template-columns: 110px 1fr; }
-    .cover { width: 110px; height: 110px; }
+    :root { --lato: 40px; }
+    h1 { font-size: 52px; }
+    h2 { font-size: 30px; }
+    .griglia { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 36px 24px; }
+    .vetrina { gap: 24px; }
+    dialog { inset: 0; margin: auto; border-radius: 28px; height: fit-content; }
   }
+  .lato, .frecce { display: none; }
+
+  /* ---------- computer ---------- */
+  @media (min-width: 900px) {
+    :root { --bg: #121213; --su: #232325; --su2: #323235; --lato: 44px; }
+    body { padding-bottom: 130px; }
+    .pagina { max-width: none; margin-left: 264px; }
+    .pagina > * { max-width: 1760px; }
+    #sezioni, #barra { display: none; }
+    .lato { position: fixed; inset: 0 auto 0 0; width: 264px; display: flex; flex-direction: column; gap: 2px; padding: 30px 14px 22px; background: #1b1b1d; border-right: 1px solid rgba(255,255,255,.07); overflow-y: auto; }
+    .marchio { display: flex; align-items: center; gap: 11px; font-size: 23px; font-weight: 800; letter-spacing: -.01em; padding: 0 10px 22px; }
+    .marchio img { width: 36px; height: 36px; border-radius: 9px; }
+    .lato h4 { font-size: 13px; font-weight: 600; color: var(--sec); padding: 24px 12px 6px; }
+    .lato button { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 500; }
+    .lato button svg { color: var(--rosa); font-size: 21px; }
+    .lato button .n { margin-left: auto; color: var(--sec); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .lato button[aria-pressed="true"] { background: rgba(255,255,255,.11); font-weight: 600; }
+    .lato p { margin-top: auto; padding: 20px 12px 0; font-size: 13px; color: var(--sec); }
+
+    header { padding-top: 38px; }
+    header .agg { display: none; }
+    h1 { font-size: 46px; }
+    .filtri { padding-bottom: 12px; }
+    .giorno { width: 62px; }
+    .testata { display: flex; align-items: center; justify-content: space-between; padding: 30px var(--lato) 16px; }
+    .testata h2 { padding: 0; }
+    .frecce { display: flex; gap: 8px; }
+    .frecce svg { font-size: 19px; }
+    .frecce .sx svg { transform: scaleX(-1); }
+
+    /* in evidenza: card larghe, con la copertina sfocata come sfondo */
+    .vetrina { gap: 22px; }
+    .vetrina .card { position: relative; isolation: isolate; overflow: hidden; width: max(520px, calc((100% - 22px) / 2)); border-radius: 22px; padding: 22px;
+                     display: grid; grid-template-columns: clamp(220px, 19vw, 320px) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 26px; background: var(--su); }
+    .vetrina .card::before { content: ""; position: absolute; inset: -60px; z-index: -1; background: var(--c) center/cover; filter: blur(46px) saturate(1.5) brightness(.42); }
+    .vetrina .quadro { grid-row: 1 / 3; }
+    .vetrina .cover { border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+    .vetrina .testi { align-self: end; padding: 0; cursor: pointer; }
+    .vetrina .tit { font-size: clamp(25px, 2.1vw, 36px); line-height: 1.1; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; padding: 5px 0 4px; overflow-wrap: anywhere; }
+    .vetrina .art { font-size: 20px; }
+    .vetrina .art, .vetrina .occhiello:not(.pref) { color: rgba(255,255,255,.78); }
+    .vetrina .voti { padding-top: 20px; }
+    .vetrina .voti .tondo { background: rgba(255,255,255,.16); }
+    .vetrina .voti .tondo.no, .vetrina .voti .tondo.si { color: #fff; }
+    .vetrina .via { grid-column: 1 / 3; grid-row: 1 / 3; aspect-ratio: auto; background: none; font-size: 18px; color: #fff; }
+
+    .griglia { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 24px; }
+    .griglia .testi { cursor: pointer; }
+
+    .basso { left: 264px; bottom: 22px; }
+    .lettore { max-width: 660px; padding: 11px 16px 11px 12px; }
+    .lettore img { width: 56px; height: 56px; }
+
+    dialog { max-width: 940px; width: calc(100% - 80px); max-height: 86vh; padding: 40px; }
+    dialog[open] { animation-name: appare; }
+    dialog::backdrop { background: rgba(0,0,0,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+    .due { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 44px; align-items: start; }
+    .s-sx { position: sticky; top: 0; }
+    .s-cover { width: 100%; margin: 0; }
+    .s-dx { padding-top: 20px; }
+    .s-dx .gruppo:first-child { padding-top: 0; }
+    .voce { min-height: 54px; }
+  }
+  @keyframes appare { from { transform: scale(.95); opacity: 0; } }
+  @media (min-width: 900px) and (hover: hover) {
+    /* col mouse i tasti compaiono sopra la copertina */
+    .griglia .card { position: relative; container-type: inline-size; }
+    .griglia .voti { position: absolute; left: 10px; top: calc(100cqw - 54px); padding: 0; gap: 8px; }
+    .griglia .voti .tondo { background: rgba(30,30,30,.72); color: #fff; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+    .griglia .voti .si[aria-pressed="true"] { color: var(--rosa); }
+    .griglia .voti .tondo, .griglia .quadro .play { opacity: 0; transition: opacity .18s, transform .15s; }
+    .griglia .card:is(:hover, :focus-within) :is(.voti .tondo, .play), .griglia .voti .si[aria-pressed="true"], .griglia .play:is(.on, .attesa) { opacity: 1; }
+    .griglia .apri .cover { transition: filter .2s; }
+    .griglia .card:hover .apri .cover { filter: brightness(.78); }
+    .tondo:hover, .pieno:hover { filter: brightness(1.25); }
+    .lato button:hover, .giorno:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.07); }
+    a.voce:hover .nome { color: var(--rosa); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div class="top"><h1>RADAR<span>.</span></h1><div class="agg" id="agg"></div></div>
-  <nav class="scroll" id="giorni" aria-label="Giorno"></nav>
-  <nav class="scroll" id="sezioni" aria-label="Genere"></nav>
-</header>
-<main id="lista"><div class="vuoto">Carico le uscite…</div></main>
-<footer>Fonti: Deezer · MusicBrainz — anteprime 30 s da Deezer.<br>Il voto è automatico (fan dell'artista + ascolti del brano), non è un ascolto vero.</footer>
+<svg hidden style="display:none">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.2c0-1 1.1-1.6 2-1.1l12 7.700a1.400 1.400 0 0 1 0 2.400L9 20.900c-.9.5-2-.1-2-1.100z"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2.500"/></symbol>
+  <symbol id="cuore" viewBox="0 0 24 24"><path d="M12 20.500S3 15 3 8.900C3 6 5.200 4 7.600 4 9.500 4 11.100 5 12 6.600 12.900 5 14.500 4 16.400 4 18.800 4 21 6 21 8.900c0 6.100-9 11.600-9 11.600z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="cuorepieno" viewBox="0 0 24 24"><path d="M12 21S2.500 15.300 2.500 8.900C2.500 5.700 4.900 3.500 7.600 3.500c1.800 0 3.400.9 4.400 2.400 1-1.500 2.600-2.400 4.400-2.400 2.700 0 5.100 2.200 5.100 5.400C21.500 15.300 12 21 12 21z"/></symbol>
+  <symbol id="ics" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+  <symbol id="nota" viewBox="0 0 24 24"><path d="M9 18V5.500L20 3v12.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="15.500" r="3"/></symbol>
+  <symbol id="avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="freccia" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<nav class="lato" id="lato" aria-label="Menu"></nav>
+<div class="pagina">
+  <header><div class="agg" id="agg">RADAR</div><h1 id="titolo">Uscite</h1></header>
+  <div class="filtri" id="filtri">
+    <nav class="scroll" id="giorni" aria-label="Giorno"></nav>
+    <nav class="scroll" id="sezioni" aria-label="Genere"></nav>
+  </div>
+  <main id="lista"><div class="vuoto">Carico le uscite…</div></main>
+  <footer>Fonti: Deezer e MusicBrainz. Anteprime di 30 secondi da Deezer.<br>Il voto è automatico (fan dell'artista + ascolti del brano), non è un ascolto vero.</footer>
+</div>
+
+<div class="basso">
+  <div class="lettore vetro" id="lettore" hidden></div>
+  <nav class="barra vetro" id="barra" aria-label="Sezioni dell'app">
+    <button data-vista="uscite"><svg><use href="#nota"/></svg>Uscite</button>
+    <button data-vista="playlist"><svg><use href="#cuorepieno"/></svg><span id="npl">Playlist</span></button>
+  </nav>
+</div>
+<dialog id="scheda" aria-label="Dettagli dell'uscita"></dialog>
 <audio id="player" preload="none"></audio>
 
 <script>
 const $ = s => document.querySelector(s);
-const player = $("#player");
-let DATI = null, giorno = 0, sezione = "tutte", inRiproduzione = null, CANALE = null;
+const player = $("#player"), scheda = $("#scheda");
+let DATI = null, giorno = 0, sezione = "tutte", inRiproduzione = null, CANALE = null, aperta = null;
 // "Non mi piace": salvati sul telefono/Mac e mandati a GitHub via ntfy
 const scartate = new Set(JSON.parse(localStorage.getItem("radar_scartate") || "[]"));
 const appenaScartate = new Set();  // mostrate con "Annulla" finché non cambi pagina
@@ -136,14 +277,19 @@ function inviaVoto(dato) {
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nomeGiorno = (iso, i) => {
-  if (i === 0) return "Oggi";
-  const d = new Date(iso + "T12:00:00");
-  const ieri = new Date(); ieri.setDate(ieri.getDate() - 1);
-  if (d.toDateString() === ieri.toDateString()) return "Ieri";
-  return d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+const ic = (n, c = "") => `<svg class="${c}" aria-hidden="true"><use href="#${n}"/></svg>`;
+const data = iso => new Date(iso + "T12:00:00");
+const nomeGiorno = iso => {
+  const d = data(iso), x = new Date();
+  if (d.toDateString() === x.toDateString()) return "Oggi";
+  x.setDate(x.getDate() - 1);
+  if (d.toDateString() === x.toDateString()) return "Ieri";
+  return d.toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
 };
-const fanTxt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","") + "M" : n >= 1e3 ? Math.round(n/1e3) + "k" : n;
+const fanTxt = n => n >= 1e6 ? (n/1e6).toFixed(1).replace(".0","").replace(".", ",") + " Mln" : n >= 1e3 ? Math.round(n/1e3) + "mila" : n;
+// Deezer dà la stessa copertina in più misure: basta cambiare i numeri nel link
+const grande = (url, px) => String(url).replace(/\/\d+x\d+-/, `/${px}x${px}-`);
+const cover = (u, px, cl = "cover") => u.cover ? `<img class="${cl}" src="${esc(grande(u.cover, px))}" alt="" loading="lazy">` : `<span class="${cl}">${ic("nota")}</span>`;
 
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
     DATI = d; (d.nascosti || []).forEach(id => scartate.add(id));
@@ -158,20 +304,36 @@ function trova(id) {
   return { u, pezzo };
 }
 const eSingolo = u => !(u.pezzi && u.pezzi.length > 1) && (u.tipo === "Singolo" || (u.brani || 1) <= 1);
+const eDisco = u => !eSingolo(u) && (u.pezzi || []).length > 0;
+
+function disegnaBarra() {
+  document.querySelectorAll("#barra button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
+  const g = DATI.giorni[giorno], us = (g ? g.uscite : []).filter(u => !scartate.has(u.id) || appenaScartate.has(u.id));
+  const v = (attr, on, nome, n, icona = "") => `<button ${attr} aria-pressed="${on}">${icona}${esc(nome)}<span class="n">${n}</span></button>`;
+  $("#lato").innerHTML = `<div class="marchio"><img src="icona.png" alt="">RADAR</div>` +
+    v('data-s="tutte"', vista === "uscite" && sezione === "tutte", "Uscite", us.length, ic("nota")) +
+    v('data-vista="playlist"', vista === "playlist", "Playlist", piaciute.size, ic("cuorepieno")) + "<h4>Generi</h4>" +
+    Object.entries(DATI.sezioni).map(([k, n]) => v(`data-s="${k}"`, vista === "uscite" && sezione === k, n, us.filter(u => u.sez === k).length)).join("") +
+    `<p>Aggiornato ${new Date(DATI.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>`;
+  $("#npl").textContent = "Playlist" + (piaciute.size ? " · " + piaciute.size : "");
+}
 
 function disegna() {
+  if (!DATI) return;
+  disegnaBarra();
+  $("#filtri").hidden = vista === "playlist";
+  if (vista === "playlist") return disegnaPlaylist();
   const g = DATI.giorni[giorno];
-  const agg = new Date(DATI.aggiornato);
-  $("#agg").textContent = "agg. " + agg.toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#agg").textContent = "RADAR · aggiornato " + new Date(DATI.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  $("#titolo").textContent = g ? nomeGiorno(g.data) : "Uscite";
 
-  $("#giorni").innerHTML = `<button class="chip pl" aria-pressed="${vista === "playlist"}" data-pl="1">♥ Playlist<span class="n">${piaciute.size}</span></button>` +
-    DATI.giorni.map((x, i) =>
-    `<button class="chip" aria-pressed="${vista === "uscite" && i === giorno}" data-g="${i}">${nomeGiorno(x.data, i)}<span class="n">${x.uscite.length}</span></button>`).join("");
-  if (vista === "playlist") { $("#sezioni").innerHTML = ""; return disegnaPlaylist(); }
+  $("#giorni").innerHTML = DATI.giorni.map((x, i) => {
+    const d = data(x.data);
+    return `<button class="giorno" aria-pressed="${i === giorno}" data-g="${i}" aria-label="${esc(nomeGiorno(x.data))}, ${x.uscite.length} uscite"><small>${d.toLocaleDateString("it-IT", { weekday: "short" })}</small><b>${d.getDate()}</b></button>`;
+  }).join("");
 
   const uscite = (g ? g.uscite : []).filter(u => !scartate.has(u.id) || appenaScartate.has(u.id));
-  const conta = k => uscite.filter(u => u.sez === k).length;
-  const tabs = [["tutte", "Tutte", uscite.length], ...Object.entries(DATI.sezioni).map(([k, v]) => [k, v, conta(k)])];
+  const tabs = [["tutte", "Tutte", uscite.length], ...Object.entries(DATI.sezioni).map(([k, v]) => [k, v, uscite.filter(u => u.sez === k).length])];
   $("#sezioni").innerHTML = tabs.map(([k, v, n]) =>
     `<button class="chip" aria-pressed="${k === sezione}" data-s="${k}">${esc(v)}<span class="n">${n}</span></button>`).join("");
 
@@ -180,14 +342,78 @@ function disegna() {
     $("#lista").innerHTML = '<div class="vuoto">Niente uscite qui per questo giorno.<br>Prova un altro genere o un altro giorno.</div>';
     return;
   }
-  // Prima i singoli, poi EP e album; in ognuno prima i pezzi forti, poi le chicche
-  const blocco = (titolo, lista) => lista.length ? `<h2><b>${titolo}</b> ${lista.length}</h2>` + lista.map(card).join("") : "";
-  const singoli = vis.filter(eSingolo), dischi = vis.filter(u => !eSingolo(u));
+  // In evidenza: gli 8 pezzi forti col voto più alto. Sotto tutto il resto.
+  const top = vis.filter(u => u.livello === "forte").sort((a, b) => b.voto - a.voto).slice(0, 8);
+  const resto = vis.filter(u => !top.includes(u));
+  const singoli = resto.filter(eSingolo), dischi = resto.filter(u => !eSingolo(u));
+  const blocco = (titolo, lista) => lista.length ? `<h2>${titolo} <span>${lista.length}</span></h2><div class="griglia">${lista.map(u => card(u, 500)).join("")}</div>` : "";
   $("#lista").innerHTML =
-    blocco("Singoli · pezzi forti", singoli.filter(u => u.livello === "forte")) +
-    blocco("Singoli · chicche di nicchia", singoli.filter(u => u.livello !== "forte")) +
-    blocco("EP e album · pezzi forti", dischi.filter(u => u.livello === "forte")) +
-    blocco("EP e album · chicche di nicchia", dischi.filter(u => u.livello !== "forte"));
+    (top.length ? `<div class="testata"><h2>In evidenza</h2><div class="frecce"><button class="tondo sx" data-scorri="-1" aria-label="Indietro">${ic("avanti")}</button><button class="tondo" data-scorri="1" aria-label="Avanti">${ic("avanti")}</button></div></div><div class="vetrina">${top.map(u => card(u, 1000)).join("")}</div>` : "") +
+    blocco("Altri singoli forti", singoli.filter(u => u.livello === "forte")) +
+    blocco("Singoli di nicchia", singoli.filter(u => u.livello !== "forte")) +
+    blocco("Altri album ed EP forti", dischi.filter(u => u.livello === "forte")) +
+    blocco("Album ed EP di nicchia", dischi.filter(u => u.livello !== "forte"));
+  sincronizza();
+}
+
+const tastoPlay = (t, cl = "tondo") => `<button class="${cl} play" data-t="${esc(t.id)}" aria-label="Ascolta ${esc(t.titolo)}">${ic("play", "i-play")}${ic("stop", "i-stop")}</button>`;
+const tastoSi = id => { const c = piaciute.has(id); return `<button class="tondo si" data-si="${esc(id)}" aria-pressed="${c}" aria-label="Mi piace">${ic(c ? "cuorepieno" : "cuore")}</button>`; };
+const tastoNo = id => `<button class="tondo no" data-no="${esc(id)}" aria-label="Non mi piace">${ic("ics")}</button>`;
+
+function card(u, px) {
+  const testa = `<article class="card" data-card="${esc(u.id)}" data-px="${px}"${u.cover ? ` style="--c:url('${esc(encodeURI(u.cover))}')"` : ""}>`;
+  if (scartate.has(u.id)) return `${testa}<div class="via">${esc(u.artista)}<br>non ti piace<button class="annulla" data-annulla="${esc(u.id)}">Annulla</button></div></article>`;
+  const occhiello = u.preferito ? '<div class="occhiello pref riga1">Tra i tuoi preferiti</div>'
+    : `<div class="occhiello riga1">${esc(DATI.sezioni[u.sez] || "")}${eSingolo(u) ? "" : " · " + esc(u.tipo)}</div>`;
+  return `${testa}
+    <div class="quadro">
+      <button class="apri" data-apri="${esc(u.id)}" aria-label="Apri ${esc(u.titolo)} di ${esc(u.artista)}">${cover(u, px)}</button>
+      ${u.traccia ? tastoPlay(u.traccia) : ""}
+    </div>
+    <div class="testi" data-apri="${esc(u.id)}">${occhiello}<div class="tit riga1">${esc(u.titolo)}</div><div class="art riga1">${esc(u.artista)}</div></div>
+    <div class="voti">${eDisco(u) ? "" : tastoSi(u.id)}${tastoNo(u.id)}</div>
+  </article>`;
+}
+
+function disegnaScheda() {
+  const { u } = trova(aperta);
+  if (!u) return;
+  const disco = eDisco(u);
+  const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", data(u.data).toLocaleDateString("it-IT", { day: "numeric", month: "long" })].filter(Boolean).join(" · ");
+  const brani = disco ? `<div class="gruppo">Brani migliori</div>` + u.pezzi.map(x => {
+      const pid = u.id + ":" + x.id;
+      if (scartate.has(pid)) return `<div class="voce scartato"><span class="nome riga1">${esc(x.titolo)}</span><button class="annulla" data-annulla="${esc(pid)}">Annulla</button></div>`;
+      return `<div class="voce">${tastoPlay(x)}<span class="nome riga1">${esc(x.titolo)}</span>${tastoSi(pid)}${tastoNo(pid)}</div>`;
+    }).join("") : "";
+  const link = [["Spotify", u.link.spotify], ["YouTube", u.link.youtube],
+    ["SoundCloud", "https://soundcloud.com/search/people?q=" + encodeURIComponent(u.artista)],
+    ["Deezer", u.link.deezer], ["MusicBrainz", u.link.musicbrainz]].filter(x => x[1]);
+  const info = [["Genere", (u.tags || []).join(", ")], ["Sezione", DATI.sezioni[u.sez]], ["Vicino a", u.sez === "scoperte" && u.da ? DATI.sezioni[u.da] : ""],
+    ["Etichetta", u.etichetta], ["Fan dell'artista", u.fan ? fanTxt(u.fan) : ""], ["Voto automatico", u.voto + " su 100"],
+    ["Altre uscite oggi", u.altre || ""], ["Fonte", u.fonte]].filter(x => x[1]);
+  scheda.innerHTML = `
+    <button class="tondo chiudi" data-chiudi aria-label="Chiudi">${ic("ics")}</button>
+    <div class="due"><div class="s-sx">
+    ${cover(u, 1000, "cover s-cover")}
+    <div class="s-testa"><h3>${esc(u.titolo)}</h3><div class="a">${esc(u.artista)}</div><div class="m">${esc(meta)}</div></div>
+    <div class="s-azioni">
+      ${u.traccia ? `<button class="pieno play" data-t="${esc(u.traccia.id)}">${ic("play", "i-play")}${ic("stop", "i-stop")}<span>Anteprima</span></button>` : ""}
+      ${disco ? "" : tastoSi(u.id)}${tastoNo(u.id)}
+    </div></div><div class="s-dx">
+    ${brani}
+    <div class="gruppo">Ascolta su</div>
+    ${link.map(([n, h]) => `<a class="voce" href="${esc(h)}" target="_blank" rel="noopener"><span class="nome">${n}</span>${ic("freccia", "freccia")}</a>`).join("")}
+    <div class="gruppo">Informazioni</div>
+    ${info.map(([n, v]) => `<div class="voce"><span>${n}</span><span class="nome dx">${esc(v)}</span></div>`).join("")}</div></div>`;
+  sincronizza();
+}
+
+// Dopo un voto ridisegno solo quella card, così la pagina non salta
+function aggiorna(id) {
+  const { u } = trova(id);
+  document.querySelectorAll("[data-card]").forEach(c => { if (c.dataset.card === u.id) c.outerHTML = card(u, +c.dataset.px); });
+  if (aperta) { const y = scheda.scrollTop; disegnaScheda(); scheda.scrollTop = y; }
+  disegnaBarra(); disegnaLettore(); sincronizza();
 }
 
 function righePlaylist(soloSettimana) {
@@ -197,73 +423,22 @@ function righePlaylist(soloSettimana) {
 }
 function disegnaPlaylist() {
   const tutte = righePlaylist(false), sett = righePlaylist(true);
+  $("#agg").textContent = "RADAR"; $("#titolo").textContent = "Playlist";
   if (!tutte.length) {
-    $("#lista").innerHTML = '<div class="vuoto">Ancora nessun ♥.<br>Premi ♥ sui pezzi che ti piacciono:<br>finiscono qui e il radar segue quegli artisti.</div>';
+    $("#lista").innerHTML = '<div class="vuoto">Ancora nessun cuore.<br>Metti il cuore ai pezzi che ti piacciono: finiscono qui e il radar segue quegli artisti.</div>';
     return;
   }
-  const riga = x => `<div class="pl-riga"><span>${esc(x.artista)} – ${esc(x.brano)}</span><small>${x.quando ? new Date(x.quando * 1000).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : ""}</small></div>`;
-  $("#lista").innerHTML = `
-    <h2><b>La tua playlist</b> ${tutte.length}</h2>
-    <p class="spiega">Per metterla su Spotify: 1) tocca "Copia" 2) apri TuneMyMusic 3) scegli "Testo libero / Free text" e incolla 4) scegli Spotify come destinazione.</p>
+  const riga = x => `<div class="voce"><span class="nome"><span class="riga1" style="display:block;font-weight:600">${esc(x.brano)}</span><span class="riga1 art" style="display:block">${esc(x.artista)}</span></span><span class="dx">${x.quando ? new Date(x.quando * 1000).toLocaleDateString("it-IT", { day: "numeric", month: "short" }) : ""}</span></div>`;
+  const prima = tutte.filter(x => !sett.includes(x));
+  $("#lista").innerHTML = `<div class="pl">
+    <ol><li>Tocca "Copia".</li><li>Apri TuneMyMusic.</li><li>Scegli "Testo libero" e incolla.</li><li>Scegli Spotify come destinazione.</li></ol>
     <div class="pl-azioni">
-      <button class="btn si on" data-copia="sett">Copia settimana (${sett.length})</button>
-      <button class="btn si" data-copia="tutte">Copia tutte (${tutte.length})</button>
-      <a class="btn sp" href="https://www.tunemymusic.com/it/transfer" target="_blank" rel="noopener">Apri TuneMyMusic</a>
+      <button class="pieno primo" data-copia="${sett.length ? "sett" : "tutte"}">${sett.length ? `Copia settimana (${sett.length})` : `Copia tutte (${tutte.length})`}</button>
+      ${sett.length ? `<button class="pieno" data-copia="tutte">Copia tutte (${tutte.length})</button>` : ""}
+      <a class="pieno" href="https://www.tunemymusic.com/it/transfer" target="_blank" rel="noopener">Apri TuneMyMusic</a>
     </div>
-    ${sett.length ? `<h2><b>Questa settimana</b> ${sett.length}</h2>` + sett.map(riga).join("") : ""}
-    ${tutte.length > sett.length ? `<h2><b>Prima</b> ${tutte.length - sett.length}</h2>` + tutte.filter(x => !sett.includes(x)).map(riga).join("") : ""}`;
-}
-
-function card(u) {
-  if (scartate.has(u.id)) return `<div class="scartata"><span>✕ ${esc(u.artista)} — non ti piace</span><button data-annulla="${esc(u.id)}">Annulla</button></div>`;
-  const tags = [];
-  if (u.preferito) tags.push('<span class="tag pref">già nei tuoi preferiti</span>');
-  if (u.sez === "scoperte" && u.da) tags.push(`<span class="tag">vicino a ${esc(DATI.sezioni[u.da] || "")}</span>`);
-  if (sezione === "tutte" && u.sez !== "scoperte") tags.push(`<span class="tag">${esc(DATI.sezioni[u.sez])}</span>`);
-  if (u.fonte === "MusicBrainz") tags.push('<span class="tag">MusicBrainz</span>');
-  if (u.altre) tags.push(`<span class="tag">+${u.altre} altre uscite</span>`);
-  const generi = (u.tags || []).length ? `<div class="generi">${esc(u.tags.join(" · "))}</div>` : "";
-  const cuore = piaciute.has(u.id);
-  const meta = [u.tipo, u.brani > 1 ? u.brani + " brani" : "", u.etichetta, u.fan ? fanTxt(u.fan) + " fan" : ""].filter(Boolean).join(" · ");
-  const cover = u.cover ? `<img class="cover" src="${esc(u.cover)}" alt="" loading="lazy">` : '<div class="cover">no cover</div>';
-  const disco = !eSingolo(u) && (u.pezzi || []).length;
-  const play = u.traccia && !disco
-    ? `<button class="btn play" data-t="${u.traccia.id}" data-lab="▶ 30s" aria-label="Ascolta anteprima">▶ 30s</button>`
-    : "";
-  const pezzi = disco ? `<div class="pezzi">${u.pezzi.map((x, i) => {
-      const pid = u.id + ":" + x.id;
-      if (scartate.has(pid)) return `<div class="pezzo via"><span class="num">${i + 1}</span><span class="nome">${esc(x.titolo)}</span><button class="annulla" data-annulla="${esc(pid)}">annulla</button></div>`;
-      const c = piaciute.has(pid);
-      return `<div class="pezzo"><span class="num">${i + 1}</span>
-        <button class="btn play" data-t="${x.id}" data-lab="▶" aria-label="Ascolta ${esc(x.titolo)}">▶</button>
-        <span class="nome">${esc(x.titolo)}</span>
-        <button class="btn si ${c ? "on" : ""}" data-si="${esc(pid)}" aria-label="Mi piace">${c ? "♥" : "♡"}</button>
-        <button class="btn no" data-no="${esc(pid)}" aria-label="Non mi piace questa canzone">✕</button></div>`;
-    }).join("")}${u.link.deezer ? `<a class="tutte" href="${esc(u.link.deezer)}" target="_blank" rel="noopener">vedi tutte le ${u.brani} tracce</a>` : ""}</div>` : "";
-  const altro = u.link.deezer ? `<a class="btn alt" href="${esc(u.link.deezer)}" target="_blank" rel="noopener">Deezer</a>`
-              : u.link.musicbrainz ? `<a class="btn alt" href="${esc(u.link.musicbrainz)}" target="_blank" rel="noopener">Info</a>` : "";
-  return `<article class="card">
-    ${cover}
-    <div class="info">
-      <div class="art">${esc(u.artista)}</div>
-      <div class="tit">${esc(u.titolo)}</div>
-      <div class="meta">${esc(meta)}</div>
-      ${generi}
-      <div>${tags.join("")}</div>
-      <div class="voto">voto <i><b style="width:${u.voto}%"></b></i> ${u.voto}</div>
-      <div class="azioni">
-        ${play}
-        <a class="btn sp" href="${esc(u.link.spotify)}" target="_blank" rel="noopener">Spotify</a>
-        <a class="btn alt" href="${esc(u.link.youtube)}" target="_blank" rel="noopener">YouTube</a>
-        <a class="btn sc" href="https://soundcloud.com/search/people?q=${encodeURIComponent(u.artista)}" target="_blank" rel="noopener">SoundCloud</a>
-        ${altro}
-        ${disco ? "" : `<button class="btn si ${cuore ? "on" : ""}" data-si="${esc(u.id)}" aria-label="Mi piace">${cuore ? "♥" : "♡"}</button>`}
-        <button class="btn no" data-no="${esc(u.id)}" aria-label="Non mi piace (tutta l'uscita)">✕</button>
-      </div>
-      ${pezzi}
-      ${u.traccia && u.brani > 1 && !disco ? `<div class="brano">anteprima: ${esc(u.traccia.titolo)}</div>` : ""}
-    </div>
-  </article>`;
+    ${sett.length ? `<h2>Questa settimana</h2>` + sett.map(riga).join("") : ""}
+    ${prima.length ? `<h2>${sett.length ? "Prima" : "I tuoi pezzi"}</h2>` + prima.map(riga).join("") : ""}</div>`;
 }
 
 // Anteprima: chiedo a Deezer il link fresco (quelli salvati scadono)
@@ -279,73 +454,110 @@ function anteprima(id) {
   });
 }
 
-function stop() {
+// inRiproduzione = { t: id traccia, voto: id per cuore/✕, u, titolo, stato: "attesa" | "on" | "errore" }
+function sincronizza() {
+  document.querySelectorAll("[data-t]").forEach(b => {
+    const mio = inRiproduzione && b.dataset.t === inRiproduzione.t;
+    b.classList.toggle("on", !!mio && inRiproduzione.stato === "on");
+    b.classList.toggle("attesa", !!mio && inRiproduzione.stato === "attesa");
+  });
+}
+function disegnaLettore() {
+  const r = inRiproduzione, el = $("#lettore");
+  el.hidden = !r;
+  if (!r) { el.innerHTML = ""; return; }
+  const sotto = r.stato === "errore" ? "Anteprima non disponibile" : r.u.artista;
+  el.innerHTML = `${r.u.cover ? `<img src="${esc(r.u.cover)}" alt="">` : ""}
+    <button class="t" data-apri="${esc(r.u.id)}"><span class="riga1" style="display:block">${esc(r.titolo)}</span><small class="riga1">${esc(sotto)}</small></button>
+    ${tastoSi(r.voto)}${tastoNo(r.voto)}
+    <button class="tondo" data-stop aria-label="Ferma">${ic("stop")}</button><i></i>`;
+}
+function stop() { player.pause(); inRiproduzione = null; disegnaLettore(); sincronizza(); }
+async function suona(t) {
+  if (inRiproduzione && inRiproduzione.t === t && inRiproduzione.stato !== "errore") return stop();
   player.pause();
-  document.querySelectorAll(".btn.play.on").forEach(b => { b.classList.remove("on"); b.textContent = b.dataset.lab || "▶ 30s"; });
-  inRiproduzione = null;
+  const u = DATI.giorni.flatMap(x => x.uscite).find(x => (x.traccia && String(x.traccia.id) === t) || (x.pezzi || []).some(y => String(y.id) === t));
+  const pezzo = eDisco(u) ? u.pezzi.find(y => String(y.id) === t) : null;
+  const r = inRiproduzione = { t, u, voto: pezzo ? u.id + ":" + t : u.id, titolo: pezzo ? pezzo.titolo : u.traccia.titolo, stato: "attesa" };
+  disegnaLettore(); sincronizza();
+  try {
+    const src = await anteprima(t);
+    if (inRiproduzione !== r) return;
+    player.src = src;
+    await player.play();
+    if (inRiproduzione === r) r.stato = "on";
+  } catch { if (inRiproduzione === r) r.stato = "errore"; }
+  if (inRiproduzione === r) { disegnaLettore(); sincronizza(); }
+}
+player.addEventListener("ended", stop);
+player.addEventListener("timeupdate", () => { const i = $("#lettore i"); if (i && player.duration) i.style.width = player.currentTime / player.duration * 100 + "%"; });
+
+function mettiCuore(id) {
+  const { u, pezzo } = trova(id);
+  if (!u) return;
+  if (piaciute.has(id)) {
+    piaciute.delete(id);
+    inviaVoto({ azione: "annulla", tipo: "si", id });
+  } else {
+    const brano = pezzo ? pezzo.titolo : u.traccia ? u.traccia.titolo : u.titolo;
+    piaciute.set(id, { id, artista: u.artista, brano, quando: Math.floor(Date.now() / 1000) });
+    inviaVoto({ azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
+                da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano,
+                ...(pezzo ? { brano_id: pezzo.id } : {}) });
+  }
+  salvaPiaciute(); aggiorna(id);
+}
+function scarta(id) {
+  const { u, pezzo } = trova(id);
+  if (!u) return;
+  stop();
+  scartate.add(id); appenaScartate.add(id);
+  inviaVoto({ azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
+              sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
+              ...(pezzo ? { brano: pezzo.titolo, brano_id: pezzo.id } : {}) });
+  if (piaciute.delete(id)) { inviaVoto({ azione: "annulla", tipo: "si", id }); salvaPiaciute(); }
+  if (!pezzo && scheda.open) scheda.close();
+  salvaScartate(); aggiorna(id);
+}
+function annullaScarto(id) {
+  scartate.delete(id); appenaScartate.delete(id);
+  inviaVoto({ azione: "annulla", tipo: "no", id });
+  salvaScartate(); aggiorna(id);
 }
 
-document.addEventListener("click", async e => {
-  const g = e.target.closest("[data-g]"), s = e.target.closest("[data-s]"), p = e.target.closest(".btn.play");
-  const no = e.target.closest("[data-no]"), annulla = e.target.closest("[data-annulla]");
-  const si = e.target.closest("[data-si]"), pl = e.target.closest("[data-pl]"), copia = e.target.closest("[data-copia]");
-  if (g || s) appenaScartate.clear();
-  if (pl) { vista = "playlist"; history.replaceState(null, "", "#playlist"); stop(); disegna(); scrollTo(0, 0); return; }
-  if (g) { vista = "uscite"; history.replaceState(null, "", location.pathname); }
-  if (copia) {
-    const testo = righePlaylist(copia.dataset.copia === "sett").map(x => `${x.artista} - ${x.brano}`).join("\n");
-    navigator.clipboard.writeText(testo).then(() => { const t = copia.textContent; copia.textContent = "Copiata ✓"; setTimeout(() => copia.textContent = t, 1500); });
+scheda.addEventListener("close", () => { aperta = null; document.documentElement.style.overflow = ""; });
+document.addEventListener("click", e => {
+  if (e.target === scheda) return scheda.close();  // tocco fuori dalla scheda
+  const b = e.target.closest("[data-t],[data-si],[data-no],[data-annulla],[data-stop],[data-chiudi],[data-copia],[data-vista],[data-g],[data-s],[data-apri],[data-scorri]");
+  if (!b || !DATI) return;
+  const d = b.dataset;
+  if (d.t) return suona(d.t);
+  if (d.si) return mettiCuore(d.si);
+  if (d.no) return scarta(d.no);
+  if (d.annulla) return annullaScarto(d.annulla);
+  if ("stop" in d) return stop();
+  if ("chiudi" in d) return scheda.close();
+  if (d.apri) {
+    aperta = d.apri; disegnaScheda(); document.documentElement.style.overflow = "hidden";
+    if (!scheda.open) scheda.showModal();
+    scheda.scrollTop = 0; return;
+  }
+  if (d.scorri) { const z = $(".vetrina"); return z.scrollBy({ left: d.scorri * z.clientWidth * .9, behavior: "smooth" }); }
+  if (d.copia) {
+    const testo = righePlaylist(d.copia === "sett").map(x => `${x.artista} - ${x.brano}`).join("\n");
+    navigator.clipboard.writeText(testo).then(() => { const t = b.textContent; b.textContent = "Copiata"; setTimeout(() => b.textContent = t, 1500); });
     return;
   }
-  if (si) {
-    const id = si.dataset.si;
-    const { u, pezzo } = trova(id);
-    if (!u) return;
-    if (piaciute.has(id)) {
-      piaciute.delete(id);
-      inviaVoto({ azione: "annulla", tipo: "si", id });
-    } else {
-      const brano = pezzo ? pezzo.titolo : u.traccia ? u.traccia.titolo : u.titolo;
-      piaciute.set(id, { id, artista: u.artista, brano, quando: Math.floor(Date.now() / 1000) });
-      inviaVoto({ azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
-                  da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano,
-                  ...(pezzo ? { brano_id: pezzo.id } : {}) });
-    }
-    salvaPiaciute(); disegna(); return;
-  }
-  if (g) { giorno = +g.dataset.g; stop(); disegna(); scrollTo(0, 0); }
-  if (s) { sezione = s.dataset.s; stop(); disegna(); scrollTo(0, 0); }
-  if (no || annulla) {
-    const id = (no || annulla).dataset.no || (no || annulla).dataset.annulla;
-    const { u, pezzo } = trova(id);
-    if (!u) return;
-    if (no) {
-      stop();
-      scartate.add(id); appenaScartate.add(id);
-      inviaVoto({ azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
-                  sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
-                  ...(pezzo ? { brano: pezzo.titolo, brano_id: pezzo.id } : {}) });
-      if (piaciute.delete(id)) { inviaVoto({ azione: "annulla", tipo: "si", id }); salvaPiaciute(); }
-    } else {
-      scartate.delete(id); appenaScartate.delete(id);
-      inviaVoto({ azione: "annulla", tipo: "no", id });
-    }
-    salvaScartate(); disegna();
-  }
-  if (p) {
-    const id = p.dataset.t;
-    if (inRiproduzione === id) { stop(); return; }
-    stop();
-    inRiproduzione = id;
-    p.textContent = "…";
-    try {
-      player.src = await anteprima(id);
-      await player.play();
-      if (inRiproduzione === id) { p.classList.add("on"); p.textContent = p.dataset.lab === "▶" ? "■" : "■ stop"; }
-    } catch { p.textContent = "non disp."; inRiproduzione = null; }
-  }
+  // cambio pagina, giorno o genere
+  appenaScartate.clear(); stop();
+  if (d.vista) { vista = d.vista; history.replaceState(null, "", vista === "playlist" ? "#playlist" : location.pathname); }
+  const x1 = $("#giorni").scrollLeft, x2 = $("#sezioni").scrollLeft;
+  if (d.s || d.g) { if (vista === "playlist") history.replaceState(null, "", location.pathname); vista = "uscite"; }
+  if (d.g) giorno = +d.g;
+  if (d.s) sezione = d.s;
+  disegna(); scrollTo(0, 0);
+  $("#giorni").scrollLeft = x1; $("#sezioni").scrollLeft = x2;
 });
-player.addEventListener("ended", stop);
 </script>
 </body>
 </html>
