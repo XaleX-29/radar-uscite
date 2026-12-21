@@ -308,7 +308,7 @@ const salvaScartate = () => localStorage.setItem("radar_scartate", JSON.stringif
 const piaciute = new Map(JSON.parse(localStorage.getItem("radar_piaciute") || "[]"));
 const salvaPiaciute = () => localStorage.setItem("radar_piaciute", JSON.stringify([...piaciute]));
 let vista = location.hash === "#playlist" ? "playlist" : "uscite";
-const pronto = fetch("config.json").then(r => r.json()).then(c => CANALE = c.voti).catch(() => {});
+const pronto = fetch("config.json", { cache: "no-cache" }).then(r => r.json()).then(c => CANALE = c.voti).catch(() => {});
 async function inviaVoto(dato) {
   await pronto;
   if (!CANALE) return false;
