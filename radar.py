@@ -17,6 +17,7 @@ import urllib.parse, urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
+import generi
 from raccogli_voti import carica_voti
 
 QUI = pathlib.Path(__file__).parent
@@ -28,11 +29,11 @@ UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
 SEZIONI = {
     "trap_it": "Trap italiana",
-    "rap_scuro": "Rap scuro",
+    "rap_scuro": "Rap / trap estero",
     "hyperpop": "Hyperpop / glitch",
     "dark_club": "Dark / EBM / techno",
     "eccezioni": "Eccezioni (rock/metal)",
-    "scoperte": "Scoperte",
+    "scoperte": "Scoperte e altro",
 }
 # Gente che non deve MAI comparire (indie/itpop italiano)
 VIETATI = {"frah quintale", "coez", "franco126", "calcutta", "chiello", "carl brave", "gazzelle",
@@ -596,6 +597,8 @@ def main():
     oggi_prima = next((g for g in vecchi["giorni"] if g["data"] == a), None)
     gia_artisti = {norm(x["artista"]) for g in giorni[:2] for x in g["uscite"]}
     nuovi = [x for x in pulisci(nuovi) if norm(x["artista"]) not in gia_artisti]
+    print("Controllo il genere vero di ogni uscita...")
+    nuovi = generi.assegna(nuovi, dz)
     nuovi.sort(key=lambda x: (x["livello"] != "forte", -x["voto"]))
     uscite_oggi = pulisci((oggi_prima["uscite"] if oggi_prima else []) + nuovi)
     uscite_oggi.sort(key=lambda x: (x["livello"] != "forte", -x["voto"]))

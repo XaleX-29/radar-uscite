@@ -15,6 +15,8 @@ La pagina `docs/index.html` è l'app: si apre dal telefono e dal Mac.
 - ♥ Playlist nella pagina: lista da copiare su TuneMyMusic. Notifica ogni domenica.
 
 ## Generi
+Il genere scritto sopra ogni uscita lo decide `generi.py`: catalogo Apple col codice a barre del disco, poi Deezer; i tag MusicBrainz lo precisano.
+Decide anche la sezione. Per rifare i generi di tutte le uscite in pagina: `python3 generi.py`.
 I generi veri degli artisti vengono da MusicBrainz (gratis, senza chiave), salvati in `cache/tag_artisti.json`.
 Last.fm NON si usa: ora vuole l'abbonamento Pro.
 

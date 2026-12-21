@@ -363,8 +363,8 @@ const tastoNo = id => `<button class="tondo no" data-no="${esc(id)}" aria-label=
 function card(u, px) {
   const testa = `<article class="card" data-card="${esc(u.id)}" data-px="${px}"${u.cover ? ` style="--c:url('${esc(encodeURI(u.cover))}')"` : ""}>`;
   if (scartate.has(u.id)) return `${testa}<div class="via">${esc(u.artista)}<br>non ti piace<button class="annulla" data-annulla="${esc(u.id)}">Annulla</button></div></article>`;
-  const occhiello = u.preferito ? '<div class="occhiello pref riga1">Tra i tuoi preferiti</div>'
-    : `<div class="occhiello riga1">${esc(DATI.sezioni[u.sez] || "")}${eSingolo(u) ? "" : " · " + esc(u.tipo)}</div>`;
+  // solo il genere vero del disco; se nessuno lo sa, meglio non scriverlo
+  const occhiello = `<div class="occhiello riga1${u.preferito ? " pref" : ""}">${[u.preferito ? "Tuo preferito" : "", esc(u.genere_nome), eSingolo(u) ? "" : esc(u.tipo)].filter(Boolean).join(" · ") || "Singolo"}</div>`;
   return `${testa}
     <div class="quadro">
       <button class="apri" data-apri="${esc(u.id)}" aria-label="Apri ${esc(u.titolo)} di ${esc(u.artista)}">${cover(u, px)}</button>
@@ -388,7 +388,7 @@ function disegnaScheda() {
   const link = [["Spotify", u.link.spotify], ["YouTube", u.link.youtube],
     ["SoundCloud", "https://soundcloud.com/search/people?q=" + encodeURIComponent(u.artista)],
     ["Deezer", u.link.deezer], ["MusicBrainz", u.link.musicbrainz]].filter(x => x[1]);
-  const info = [["Genere", (u.tags || []).join(", ")], ["Sezione", DATI.sezioni[u.sez]], ["Vicino a", u.sez === "scoperte" && u.da ? DATI.sezioni[u.da] : ""],
+  const info = [["Genere", u.genere_nome], ["Sezione", DATI.sezioni[u.sez]],
     ["Etichetta", u.etichetta], ["Fan dell'artista", u.fan ? fanTxt(u.fan) : ""], ["Voto automatico", u.voto + " su 100"],
     ["Altre uscite oggi", u.altre || ""], ["Fonte", u.fonte]].filter(x => x[1]);
   scheda.innerHTML = `
