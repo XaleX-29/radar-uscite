@@ -308,10 +308,31 @@ const salvaScartate = () => localStorage.setItem("radar_scartate", JSON.stringif
 const piaciute = new Map(JSON.parse(localStorage.getItem("radar_piaciute") || "[]"));
 const salvaPiaciute = () => localStorage.setItem("radar_piaciute", JSON.stringify([...piaciute]));
 let vista = location.hash === "#playlist" ? "playlist" : "uscite";
-fetch("config.json").then(r => r.json()).then(c => CANALE = c.voti).catch(() => {});
-function inviaVoto(dato) {
-  if (!CANALE) return;
-  fetch("https://ntfy.sh/" + CANALE, { method: "POST", body: JSON.stringify(dato) }).catch(() => {});
+const pronto = fetch("config.json").then(r => r.json()).then(c => CANALE = c.voti).catch(() => {});
+async function inviaVoto(dato) {
+  await pronto;
+  if (!CANALE) return false;
+  try { return (await fetch("https://ntfy.sh/" + CANALE, { method: "POST", body: JSON.stringify(dato) })).ok; }
+  catch { return false; }
+}
+// ntfy tiene i voti solo 12 ore e GitHub a volte passa più tardi: all'apertura rimando quelli mai arrivati.
+// Un voto già arrivato una volta non si rimanda più (così un "Annulla" fatto su un altro dispositivo resta valido).
+async function rimandaPersi(d) {
+  const leggi = (k, v) => JSON.parse(localStorage.getItem(k) || v);
+  const arrivati = new Set(leggi("radar_arrivati", "[]")), rimandati = leggi("radar_rimandati", "{}");
+  (d.nascosti || []).forEach(id => arrivati.add("no " + id));
+  (d.piaciuti || []).forEach(x => arrivati.add("si " + x.id));
+  localStorage.setItem("radar_arrivati", JSON.stringify([...arrivati]));
+  const persi = [...[...scartate].map(id => ["no", id]), ...[...piaciute.keys()].map(id => ["si", id])]
+    .filter(([a, id]) => !arrivati.has(a + " " + id) && trova(id).u && Date.now() - (rimandati[a + " " + id] || 0) > 6 * 3600e3)
+    .slice(0, 40);  // ntfy accetta pochi messaggi alla volta: gli altri alla prossima apertura
+  for (const [a, id] of persi) {
+    if (!(a === "no" ? scartate : piaciute).has(id)) continue;  // annullato nel frattempo
+    if (!await inviaVoto(a === "no" ? votoNo(id) : votoSi(id))) return;
+    rimandati[a + " " + id] = Date.now();
+    localStorage.setItem("radar_rimandati", JSON.stringify(rimandati));
+    await new Promise(ok => setTimeout(ok, 300));
+  }
 }
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -332,7 +353,7 @@ const cover = (u, px, cl = "cover") => u.cover ? `<img class="${cl}" src="${esc(
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
     DATI = d; (d.nascosti || []).forEach(id => scartate.add(id));
     (d.piaciuti || []).forEach(x => { if (!piaciute.has(x.id)) piaciute.set(x.id, x); });
-    salvaPiaciute(); disegna(); $("#giorni").scrollLeft = 9999; })
+    salvaPiaciute(); disegna(); $("#giorni").scrollLeft = 9999; rimandaPersi(d).catch(() => {}); })
   .catch(() => { $("#lista").innerHTML = '<div class="vuoto">Non riesco a caricare i dati.<br>Riprova tra poco.</div>'; });
 
 function trova(id) {
@@ -537,6 +558,18 @@ async function suona(t) {
 player.addEventListener("ended", stop);
 player.addEventListener("timeupdate", () => { const i = $("#lettore i"); if (i && player.duration) i.style.width = player.currentTime / player.duration * 100 + "%"; });
 
+function votoSi(id) {
+  const { u, pezzo } = trova(id);
+  return { azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
+           da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
+           brano: pezzo ? pezzo.titolo : u.traccia ? u.traccia.titolo : u.titolo, ...(pezzo ? { brano_id: pezzo.id } : {}) };
+}
+function votoNo(id) {
+  const { u, pezzo } = trova(id);
+  return { azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
+           sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
+           ...(pezzo ? { brano: pezzo.titolo, brano_id: pezzo.id } : {}) };
+}
 function mettiCuore(id) {
   const { u, pezzo } = trova(id);
   if (!u) return;
@@ -546,9 +579,7 @@ function mettiCuore(id) {
   } else {
     const brano = pezzo ? pezzo.titolo : u.traccia ? u.traccia.titolo : u.titolo;
     piaciute.set(id, { id, artista: u.artista, brano, quando: Math.floor(Date.now() / 1000) });
-    inviaVoto({ azione: "si", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre, sez: u.sez,
-                da: u.da, genere: u.genere, tags: u.tags || [], titolo: u.titolo, brano,
-                ...(pezzo ? { brano_id: pezzo.id } : {}) });
+    inviaVoto(votoSi(id));
   }
   salvaPiaciute(); aggiorna(id);
 }
@@ -557,9 +588,7 @@ function scarta(id) {
   if (!u) return;
   stop();
   scartate.add(id); appenaScartate.add(id);
-  inviaVoto({ azione: "no", id, artista: u.artista, artista_id: u.artista_id, padre: u.padre,
-              sez: u.sez, genere: u.genere, tags: u.tags || [], titolo: u.titolo,
-              ...(pezzo ? { brano: pezzo.titolo, brano_id: pezzo.id } : {}) });
+  inviaVoto(votoNo(id));
   if (piaciute.delete(id)) { inviaVoto({ azione: "annulla", tipo: "si", id }); salvaPiaciute(); }
   if (!pezzo && scheda.open) scheda.close();
   salvaScartate(); aggiorna(id);
