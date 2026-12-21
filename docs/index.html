@@ -29,22 +29,30 @@
 
   .pagina { max-width: 1320px; margin: 0 auto; }
   header { padding: calc(env(safe-area-inset-top) + 28px) var(--lato) 6px; }
-  .agg { font-size: 15px; font-weight: 600; color: var(--sec); }
+  .agg { font-size: 16px; font-weight: 500; color: var(--sec); margin-top: 4px; min-height: 21px; }
   h1 { font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -.025em; }
   h1::first-letter { text-transform: uppercase; }
 
-  .filtri { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: env(safe-area-inset-top) 0 10px; }
+  .filtri { position: sticky; top: 0; z-index: 5; padding: env(safe-area-inset-top) 0 10px; }
+  .giu .filtri { background: var(--bg); }
   .scroll { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px var(--lato) 0; scroll-padding: var(--lato); }
   .scroll::-webkit-scrollbar { display: none; }
   .chip { flex: none; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--su); font-size: 16px; font-weight: 600; white-space: nowrap; }
   .chip .n { color: var(--sec); font-weight: 500; margin-left: 6px; }
   .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); }
   .chip[aria-pressed="true"] .n { color: inherit; opacity: .65; }
-  .giorno { flex: none; width: 58px; padding: 8px 0 9px; border-radius: 16px; text-align: center; }
-  .giorno small { display: block; font-size: 13px; font-weight: 600; color: var(--sec); }
-  .giorno b { display: block; font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
-  .giorno[aria-pressed="true"] { background: var(--rosa); color: #fff; }
-  .giorno[aria-pressed="true"] small { color: #fff; }
+  .onda { display: flex; align-items: flex-end; overflow-x: auto; scrollbar-width: none; margin: 18px calc(var(--lato) * -1) 0; padding: 0 var(--lato); }
+  .onda::-webkit-scrollbar { display: none; }
+  .giorno { flex: none; width: 46px; display: grid; justify-items: center; padding: 4px 0; border-radius: 12px; line-height: 1.2; }
+  .giorno i { width: 28px; height: calc(6px + 42px * var(--h)); border-radius: 6px; background: var(--su2); margin-bottom: 8px; transition: background .15s; }
+  .giorno b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .giorno small { font-size: 12px; font-weight: 500; color: var(--sec); }
+  .giorno[aria-pressed="true"] i { background: var(--rosa); }
+  .giorno[aria-pressed="true"] :is(b, small) { color: var(--rosa); }
+  .filtro { display: inline-flex; align-items: center; gap: 5px; color: var(--rosa); font-weight: 600; }
+  .filtro svg { font-size: 13px; }
+  .alone { position: absolute; inset: 0 0 auto; height: 620px; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+  .alone::before { content: ""; position: absolute; inset: -80px; background: var(--c) center/cover; filter: blur(90px) saturate(1.6); opacity: .34; }
 
   h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; padding: 34px var(--lato) 14px; }
   h2 span { color: var(--sec); font-weight: 600; margin-left: 4px; }
@@ -52,7 +60,7 @@
   .vetrina { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
              padding: 0 var(--lato); scroll-padding: 0 var(--lato); }
   .vetrina::-webkit-scrollbar { display: none; }
-  .vetrina .card { flex: none; width: min(84vw, 440px); scroll-snap-align: start; }
+  .vetrina .card { flex: none; width: min(62vw, 300px); scroll-snap-align: start; }
   .griglia { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; padding: 0 var(--lato); }
 
   .card { min-width: 0; }
@@ -64,8 +72,8 @@
   .testi { padding-top: 10px; }
   .tit { font-size: 17px; font-weight: 600; }
   .art { font-size: 16px; color: var(--sec); }
-  .vetrina .tit { font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
-  .vetrina .art { font-size: 19px; }
+  .vetrina .tit { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .vetrina .art { font-size: 17px; }
   .occhiello { font-size: 13px; font-weight: 600; color: var(--sec); }
   .occhiello.pref { color: var(--rosa); }
 
@@ -129,6 +137,7 @@
   .voce .dx { color: var(--sec); text-align: right; }
   .voce svg.freccia { color: var(--sec); font-size: 18px; }
 
+  [hidden] { display: none !important; }
   .pl { padding: 0 var(--lato); max-width: 760px; }
   .pl ol { list-style-position: inside; color: var(--sec); line-height: 1.7; padding: 6px 0 18px; }
   .pl-azioni { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -144,56 +153,78 @@
     .vetrina { gap: 24px; }
     dialog { inset: 0; margin: auto; border-radius: 28px; height: fit-content; }
   }
-  .lato, .frecce { display: none; }
+  .lato, .frecce, .cima, .velo { display: none; }
 
   /* ---------- computer ---------- */
   @media (min-width: 900px) {
-    :root { --bg: #121213; --su: #232325; --su2: #323235; --lato: 44px; }
+    :root { --bg: #121213; --su: #232325; --su2: #38383b; --lato: max(40px, calc((100vw - 1680px) / 2)); }
     body { padding-bottom: 130px; }
-    .pagina { max-width: none; margin-left: 264px; }
+    .pagina { max-width: none; }
     .pagina > * { max-width: 1760px; }
-    #sezioni, #barra { display: none; }
-    .lato { position: fixed; inset: 0 auto 0 0; width: 264px; display: flex; flex-direction: column; gap: 2px; padding: 30px 14px 22px; background: #1b1b1d; border-right: 1px solid rgba(255,255,255,.07); overflow-y: auto; }
-    .marchio { display: flex; align-items: center; gap: 11px; font-size: 23px; font-weight: 800; letter-spacing: -.01em; padding: 0 10px 22px; }
-    .marchio img { width: 36px; height: 36px; border-radius: 9px; }
+    .filtri, #barra { display: none; }
+    .cima { position: sticky; top: 0; z-index: 15; height: 56px; padding: 0 var(--lato); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: 1px solid transparent; transition: background .2s, border-color .2s; }
+    .giu .cima { background: rgba(18,18,19,.78); border-color: rgba(255,255,255,.09); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }
+    /* il segno del panino (non il suo bordo invisibile) cade sulla linea del margine */
+    .panino { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -14px; border-radius: 10px; font-size: 22px; flex: none; }
+    .panino:hover { background: rgba(255,255,255,.09); }
+    .marchio { display: flex; align-items: center; gap: 5px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+    .schede { display: flex; gap: 32px; }
+    .schede button { height: 44px; font-size: 16px; font-weight: 600; color: var(--sec); }
+    .schede button:hover, .schede button[aria-pressed="true"] { color: var(--text); }
+    .passo { justify-self: end; display: flex; align-items: center; margin-right: -12px; opacity: 0; visibility: hidden; transition: opacity .2s, visibility .2s; }
+    .giu .passo:not([hidden]) { opacity: 1; visibility: visible; }
+    .passo span { min-width: 76px; text-align: center; font-size: 15px; font-weight: 600; }
+    .passo button { display: grid; place-items: center; width: 40px; height: 44px; font-size: 17px; border-radius: 10px; }
+    .passo button:hover { background: rgba(255,255,255,.09); }
+    .passo button:disabled { opacity: .25; cursor: default; background: none; }
+    .passo button:first-child svg { transform: scaleX(-1); }
+    .velo { display: block; position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .menu-aperto .velo { opacity: 1; pointer-events: auto; }
+    .lato { visibility: hidden; transform: translateX(-100%); transition: transform .3s cubic-bezier(.2,.8,.2,1), visibility .3s; z-index: 21; }
+    .menu-aperto .lato { visibility: visible; transform: none; box-shadow: var(--ombra); }
+    .lato { position: fixed; inset: 0 auto 0 0; width: calc(var(--lato) + 248px); display: flex; flex-direction: column; gap: 2px; padding: 0 16px 24px calc(var(--lato) - 12px); background: #1b1b1d; border-right: 1px solid rgba(255,255,255,.07); overflow-y: auto; }
+    .lato .marchio { min-height: 55px; padding-left: 12px; margin-bottom: 12px; }
     .lato h4 { font-size: 13px; font-weight: 600; color: var(--sec); padding: 24px 12px 6px; }
-    .lato button { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 500; }
-    .lato button svg { color: var(--rosa); font-size: 21px; }
+    .lato button:not(.panino) { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 500; }
+    .lato button:not(.panino) svg { color: var(--rosa); font-size: 21px; }
     .lato button .n { margin-left: auto; color: var(--sec); font-size: 14px; font-variant-numeric: tabular-nums; }
     .lato button[aria-pressed="true"] { background: rgba(255,255,255,.11); font-weight: 600; }
     .lato p { margin-top: auto; padding: 20px 12px 0; font-size: 13px; color: var(--sec); }
 
-    header { padding-top: 38px; }
-    header .agg { display: none; }
-    h1 { font-size: 46px; }
-    .filtri { padding-bottom: 12px; }
-    .giorno { width: 62px; }
-    .testata { display: flex; align-items: center; justify-content: space-between; padding: 30px var(--lato) 16px; }
+    header { padding-top: 32px; padding-bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; }
+    h1 { font-size: 44px; font-weight: 700; }
+    .onda { margin: 0; padding: 0; flex: none; }
+    .giorno { width: 42px; }
+    .giorno:last-child { margin-right: -7px; }  /* l'ultima barra finisce sul margine destro */
+    .testata { display: flex; align-items: center; justify-content: space-between; padding: 40px var(--lato) 16px; }
+    h2 { font-size: 24px; padding: 40px var(--lato) 16px; }
     .testata h2 { padding: 0; }
     .frecce { display: flex; gap: 8px; }
     .frecce svg { font-size: 19px; }
     .frecce .sx svg { transform: scaleX(-1); }
 
     /* in evidenza: card larghe, con la copertina sfocata come sfondo */
-    .vetrina { gap: 22px; }
-    .vetrina .card { position: relative; isolation: isolate; overflow: hidden; width: max(520px, calc((100% - 22px) / 2)); border-radius: 22px; padding: 22px;
-                     display: grid; grid-template-columns: clamp(220px, 19vw, 320px) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 26px; background: var(--su); }
+    .vetrina { gap: 20px; }
+    .vetrina .quadro .play { width: 44px; height: 44px; font-size: 20px; right: 8px; bottom: 8px; }
+    .vetrina .voti .tondo { width: 40px; height: 40px; font-size: 18px; }
+    .vetrina .card { position: relative; isolation: isolate; overflow: hidden; width: max(330px, calc((100% - 40px) / 3)); border-radius: 18px; padding: 14px;
+                     display: grid; grid-template-columns: clamp(140px, 10.5vw, 190px) minmax(0, 1fr); grid-template-rows: 1fr auto; column-gap: 16px; background: var(--su); }
     .vetrina .card::before { content: ""; position: absolute; inset: -60px; z-index: -1; background: var(--c) center/cover; filter: blur(46px) saturate(1.5) brightness(.42); }
     .vetrina .quadro { grid-row: 1 / 3; }
-    .vetrina .cover { border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
+    .vetrina .cover { border-radius: 10px; box-shadow: 0 14px 36px rgba(0,0,0,.45); }
     .vetrina .testi { align-self: end; padding: 0; cursor: pointer; }
-    .vetrina .tit { font-size: clamp(25px, 2.1vw, 36px); line-height: 1.1; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; padding: 5px 0 4px; overflow-wrap: anywhere; }
-    .vetrina .art { font-size: 20px; }
+    .vetrina .tit { font-size: clamp(18px, 1.35vw, 23px); line-height: 1.15; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 2px 0; overflow-wrap: anywhere; }
+    .vetrina .art { font-size: 16px; }
     .vetrina .art, .vetrina .occhiello:not(.pref) { color: rgba(255,255,255,.78); }
-    .vetrina .voti { padding-top: 20px; }
+    .vetrina .voti { padding-top: 10px; }
     .vetrina .voti .tondo { background: rgba(255,255,255,.16); }
     .vetrina .voti .tondo.no, .vetrina .voti .tondo.si { color: #fff; }
     .vetrina .via { grid-column: 1 / 3; grid-row: 1 / 3; aspect-ratio: auto; background: none; font-size: 18px; color: #fff; }
 
-    .griglia { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 34px 24px; }
+    .griglia { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 32px 20px; }
     .griglia .testi { cursor: pointer; }
 
-    .basso { left: 264px; bottom: 22px; }
+    .basso { bottom: 22px; }
     .lettore { max-width: 660px; padding: 11px 16px 11px 12px; }
     .lettore img { width: 56px; height: 56px; }
 
@@ -219,7 +250,8 @@
     .griglia .apri .cover { transition: filter .2s; }
     .griglia .card:hover .apri .cover { filter: brightness(.78); }
     .tondo:hover, .pieno:hover { filter: brightness(1.25); }
-    .lato button:hover, .giorno:not([aria-pressed="true"]):hover { background: rgba(255,255,255,.07); }
+    .lato button:hover { background: rgba(255,255,255,.07); }
+    .giorno:not([aria-pressed="true"]):hover i { background: #5a5a5f; }
     a.voce:hover .nome { color: var(--rosa); }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -233,15 +265,22 @@
   <symbol id="cuorepieno" viewBox="0 0 24 24"><path d="M12 21S2.500 15.300 2.500 8.900C2.500 5.700 4.900 3.500 7.600 3.500c1.800 0 3.400.9 4.400 2.400 1-1.500 2.600-2.400 4.400-2.400 2.700 0 5.100 2.200 5.100 5.400C21.500 15.300 12 21 12 21z"/></symbol>
   <symbol id="ics" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
   <symbol id="nota" viewBox="0 0 24 24"><path d="M9 18V5.500L20 3v12.500" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.500" cy="18" r="3"/><circle cx="17.500" cy="15.500" r="3"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></symbol>
   <symbol id="avanti" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="freccia" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+<div class="velo" id="velo"></div>
 <nav class="lato" id="lato" aria-label="Menu"></nav>
+<div class="alone" id="alone"></div>
+<div class="cima">
+  <div class="marchio"><button class="panino" id="panino" data-menu aria-label="Apri il menu" aria-expanded="false" aria-controls="lato"><svg aria-hidden="true"><use href="#menu"/></svg></button>RADAR</div>
+  <nav class="schede" id="schede" aria-label="Pagine"><button data-vista="uscite">Uscite</button><button data-vista="playlist">Playlist</button></nav>
+  <div class="passo" id="passo"></div>
+</div>
 <div class="pagina">
-  <header><div class="agg" id="agg">RADAR</div><h1 id="titolo">Uscite</h1></header>
+  <header id="testa"><div><h1 id="titolo">Uscite</h1><div class="agg" id="agg"></div></div><nav class="onda" id="giorni" aria-label="Giorno"></nav></header>
   <div class="filtri" id="filtri">
-    <nav class="scroll" id="giorni" aria-label="Giorno"></nav>
     <nav class="scroll" id="sezioni" aria-label="Genere"></nav>
   </div>
   <main id="lista"><div class="vuoto">Carico le uscite…</div></main>
@@ -294,7 +333,7 @@ const cover = (u, px, cl = "cover") => u.cover ? `<img class="${cl}" src="${esc(
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
     DATI = d; (d.nascosti || []).forEach(id => scartate.add(id));
     (d.piaciuti || []).forEach(x => { if (!piaciute.has(x.id)) piaciute.set(x.id, x); });
-    salvaPiaciute(); disegna(); })
+    salvaPiaciute(); disegna(); $("#giorni").scrollLeft = 9999; })
   .catch(() => { $("#lista").innerHTML = '<div class="vuoto">Non riesco a caricare i dati.<br>Riprova tra poco.</div>'; });
 
 function trova(id) {
@@ -307,10 +346,10 @@ const eSingolo = u => !(u.pezzi && u.pezzi.length > 1) && (u.tipo === "Singolo" 
 const eDisco = u => !eSingolo(u) && (u.pezzi || []).length > 0;
 
 function disegnaBarra() {
-  document.querySelectorAll("#barra button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
+  document.querySelectorAll("#barra button, #schede button").forEach(b => b.setAttribute("aria-pressed", b.dataset.vista === vista));
   const g = DATI.giorni[giorno], us = (g ? g.uscite : []).filter(u => !scartate.has(u.id) || appenaScartate.has(u.id));
   const v = (attr, on, nome, n, icona = "") => `<button ${attr} aria-pressed="${on}">${icona}${esc(nome)}<span class="n">${n}</span></button>`;
-  $("#lato").innerHTML = `<div class="marchio"><img src="icona.png" alt="">RADAR</div>` +
+  $("#lato").innerHTML = `<div class="marchio"><button class="panino" data-menu aria-label="Chiudi il menu">${ic("menu")}</button>RADAR</div>` +
     v('data-s="tutte"', vista === "uscite" && sezione === "tutte", "Uscite", us.length, ic("nota")) +
     v('data-vista="playlist"', vista === "playlist", "Playlist", piaciute.size, ic("cuorepieno")) + "<h4>Generi</h4>" +
     Object.entries(DATI.sezioni).map(([k, n]) => v(`data-s="${k}"`, vista === "uscite" && sezione === k, n, us.filter(u => u.sez === k).length)).join("") +
@@ -321,16 +360,18 @@ function disegnaBarra() {
 function disegna() {
   if (!DATI) return;
   disegnaBarra();
-  $("#filtri").hidden = vista === "playlist";
+  $("#filtri").hidden = $("#giorni").hidden = $("#passo").hidden = vista === "playlist";
   if (vista === "playlist") return disegnaPlaylist();
   const g = DATI.giorni[giorno];
-  $("#agg").textContent = "RADAR · aggiornato " + new Date(DATI.aggiornato).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   $("#titolo").textContent = g ? nomeGiorno(g.data) : "Uscite";
-
+  // Calendario a onda: da sinistra (vecchio) a destra (oggi); più alta la barra, più uscite quel giorno
+  const max = Math.max(...DATI.giorni.map(x => x.uscite.length), 1);
   $("#giorni").innerHTML = DATI.giorni.map((x, i) => {
-    const d = data(x.data);
-    return `<button class="giorno" aria-pressed="${i === giorno}" data-g="${i}" aria-label="${esc(nomeGiorno(x.data))}, ${x.uscite.length} uscite"><small>${d.toLocaleDateString("it-IT", { weekday: "short" })}</small><b>${d.getDate()}</b></button>`;
-  }).join("");
+    const d = data(x.data), n = x.uscite.length, testo = `${nomeGiorno(x.data)}, ${n} uscite`;
+    return `<button class="giorno" style="--h:${Math.sqrt(n / max).toFixed(2)}" aria-pressed="${i === giorno}" data-g="${i}" aria-label="${esc(testo)}" title="${esc(testo)}"><i></i><b>${d.getDate()}</b><small>${d.toLocaleDateString("it-IT", { weekday: "short" })}</small></button>`;
+  }).reverse().join("");
+  const corto = g ? (["Oggi", "Ieri"].includes(nomeGiorno(g.data)) ? nomeGiorno(g.data) : data(g.data).toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" })) : "";
+  $("#passo").innerHTML = `<button data-g="${giorno + 1}" aria-label="Giorno prima" ${giorno + 1 >= DATI.giorni.length ? "disabled" : ""}>${ic("avanti")}</button><span>${corto}</span><button data-g="${giorno - 1}" aria-label="Giorno dopo" ${giorno ? "" : "disabled"}>${ic("avanti")}</button>`;
 
   const uscite = (g ? g.uscite : []).filter(u => !scartate.has(u.id) || appenaScartate.has(u.id));
   const tabs = [["tutte", "Tutte", uscite.length], ...Object.entries(DATI.sezioni).map(([k, v]) => [k, v, uscite.filter(u => u.sez === k).length])];
@@ -338,12 +379,17 @@ function disegna() {
     `<button class="chip" aria-pressed="${k === sezione}" data-s="${k}">${esc(v)}<span class="n">${n}</span></button>`).join("");
 
   const vis = uscite.filter(u => sezione === "tutte" || u.sez === sezione);
+  const quante = vis.length === 1 ? "1 uscita" : vis.length + " uscite";
+  $("#agg").innerHTML = sezione === "tutte" ? quante : `<button class="filtro" data-s="tutte" aria-label="Togli il filtro ${esc(DATI.sezioni[sezione])}">${esc(DATI.sezioni[sezione])} ${ic("ics")}</button> · ${quante}`;
+  $("#alone").style.setProperty("--c", "none");
   if (!vis.length) {
     $("#lista").innerHTML = '<div class="vuoto">Niente uscite qui per questo giorno.<br>Prova un altro genere o un altro giorno.</div>';
     return;
   }
   // In evidenza: gli 8 pezzi forti col voto più alto. Sotto tutto il resto.
   const top = vis.filter(u => u.livello === "forte").sort((a, b) => b.voto - a.voto).slice(0, 8);
+  const colore = (top[0] || vis[0]).cover;
+  if (colore) $("#alone").style.setProperty("--c", `url("${encodeURI(colore)}")`);
   const resto = vis.filter(u => !top.includes(u));
   const singoli = resto.filter(eSingolo), dischi = resto.filter(u => !eSingolo(u));
   const blocco = (titolo, lista) => lista.length ? `<h2>${titolo} <span>${lista.length}</span></h2><div class="griglia">${lista.map(u => card(u, 500)).join("")}</div>` : "";
@@ -423,7 +469,7 @@ function righePlaylist(soloSettimana) {
 }
 function disegnaPlaylist() {
   const tutte = righePlaylist(false), sett = righePlaylist(true);
-  $("#agg").textContent = "RADAR"; $("#titolo").textContent = "Playlist";
+  $("#agg").textContent = tutte.length === 1 ? "1 pezzo col cuore" : tutte.length + " pezzi col cuore"; $("#titolo").textContent = "Playlist";
   if (!tutte.length) {
     $("#lista").innerHTML = '<div class="vuoto">Ancora nessun cuore.<br>Metti il cuore ai pezzi che ti piacciono: finiscono qui e il radar segue quegli artisti.</div>';
     return;
@@ -525,6 +571,16 @@ function annullaScarto(id) {
   salvaScartate(); aggiorna(id);
 }
 
+// Menu a scomparsa (solo computer): si chiude scegliendo una voce, cliccando fuori o con Esc
+function menu(apri) {
+  document.body.classList.toggle("menu-aperto", apri);
+  $("#panino").setAttribute("aria-expanded", apri);
+}
+$("#panino").addEventListener("click", () => { menu(true); setTimeout(() => $("#lato [data-menu]").focus({ focusVisible: false }), 50); });
+new IntersectionObserver(([x]) => document.body.classList.toggle("giu", !x.isIntersecting), { rootMargin: "-56px 0px 0px" }).observe($("#testa"));
+$("#velo").addEventListener("click", () => menu(false));
+$("#lato").addEventListener("click", e => { if (e.target.closest("button")) menu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") menu(false); });
 scheda.addEventListener("close", () => { aperta = null; document.documentElement.style.overflow = ""; });
 document.addEventListener("click", e => {
   if (e.target === scheda) return scheda.close();  // tocco fuori dalla scheda
