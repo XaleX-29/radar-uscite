@@ -1,0 +1,16 @@
+<!-- Sorgente dell'icona di RADAR (disegnata da zero). Si esporta a 512x512 in docs/icona.png -->
+<style>*{margin:0}canvas{display:block;width:512px;height:512px}</style><body><canvas id="k" width="1024" height="1024"></canvas><script>
+const R='#ff4560',T=Math.PI*2;
+function rnd(s){return()=>(s=Math.imul(s^s>>>15,2246822507)+0x6D2B79F5|0,((s^s>>>13)>>>0)/4294967296)}
+function grana(c,f){const d=c.getImageData(0,0,1024,1024),r=rnd(7);for(let i=0;i<d.data.length;i+=4){const n=(r()-.5)*f;d.data[i]+=n;d.data[i+1]+=n;d.data[i+2]+=n}c.putImageData(d,0,0)}
+
+const B=-Math.PI/4,V='#8dff2a',L='#eaffd0';
+const base=c=>{c.fillStyle='#030503';c.fillRect(0,0,1024,1024)};
+function scia(c,x,y,r,m,p,b=B){const g=c.createConicGradient(b,x,y);for(let i=0;i<=60;i++){const u=i/60;g.addColorStop(u,`rgba(120,255,30,${m*Math.pow(1-u,p)})`)}c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,T);c.fill()}
+function linea(c,x,y,a,r0,r1,w,al,col=V){c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x+r0*Math.cos(a),y+r0*Math.sin(a));c.lineTo(x+r1*Math.cos(a),y+r1*Math.sin(a));c.stroke();c.globalAlpha=1}
+function griglia(c,x,y,r,n,k,w,al){for(let q=1;q<=n;q++){c.globalAlpha=al;c.strokeStyle=V;c.lineWidth=w;c.beginPath();c.arc(x,y,r*q/n,0,T);c.stroke()}for(let s=0;s<k;s++)linea(c,x,y,s*T/k,0,r,w,al*.75);c.globalAlpha=1}
+function raggio(c,x,y,r,w,b=B){c.save();c.shadowColor='#7dff1a';c.shadowBlur=70;c.lineCap='round';linea(c,x,y,b,0,r,w,1,V);c.shadowBlur=28;linea(c,x,y,b,0,r,w*.55,1,L);c.restore()}
+function eco(c,x,y,r,al=1){c.save();c.globalAlpha=al;c.shadowColor='#8dff2a';c.shadowBlur=50;c.fillStyle=L;c.beginPath();c.arc(x,y,r,0,T);c.fill();c.fill();c.restore()}
+const disegna=c=>{base(c);const x=150,y=874,r=1500;scia(c,x,y,r,.95,9,-Math.PI*.29);for(let q=1;q<=7;q++){c.globalAlpha=.55;c.strokeStyle=V;c.lineWidth=9;c.beginPath();c.arc(x,y,q*185,0,T);c.stroke()}c.globalAlpha=1;for(let s=0;s<16;s++)linea(c,x,y,s*T/16,0,1300,6,.33);raggio(c,x,y,1300,26,-Math.PI*.29);eco(c,x+555*Math.cos(-.42),y+555*Math.sin(-.42),36);grana(c,26)};
+disegna(document.getElementById("k").getContext("2d",{willReadFrequently:true}));
+</script>

@@ -10,14 +10,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="RADAR">
 <title>RADAR — uscite del giorno</title>
-<link rel="icon" href="icona.png?v=2" sizes="512x512">
-<link rel="icon" href="icona.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icona.png?v=2">
+<link rel="icon" href="icona.png?v=3" type="image/png">
+<link rel="apple-touch-icon" href="icona.png?v=3">
 <style>
   :root {
     color-scheme: dark;
     --bg: #000; --su: #1c1c1e; --su2: #2c2c2e; --text: #fff; --sec: #98989f; --line: rgba(84,84,88,.55);
-    --rosa: #ff4560; --vetro: rgba(38,38,40,.72); --bordo: rgba(255,255,255,.12); --foglio: #1c1c1e;
+    --accento: #8dff2a; --vetro: rgba(38,38,40,.72); --bordo: rgba(255,255,255,.12); --foglio: #1c1c1e;
     --ombra: 0 10px 34px rgba(0,0,0,.55); --lato: 20px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -26,7 +25,7 @@
   button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
   a { color: inherit; text-decoration: none; }
   svg { width: 1em; height: 1em; fill: currentColor; display: block; flex: none; }
-  :focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--accento); outline-offset: 2px; }
   .riga1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .pagina { max-width: 1320px; margin: 0 auto; }
@@ -49,9 +48,9 @@
   .giorno i { width: 28px; height: calc(6px + 42px * var(--h)); border-radius: 6px; background: var(--su2); margin-bottom: 8px; transition: background .15s; }
   .giorno b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .giorno small { font-size: 12px; font-weight: 500; color: var(--sec); }
-  .giorno[aria-pressed="true"] i { background: var(--rosa); }
-  .giorno[aria-pressed="true"] :is(b, small) { color: var(--rosa); }
-  .filtro { display: inline-flex; align-items: center; gap: 5px; color: var(--rosa); font-weight: 600; }
+  .giorno[aria-pressed="true"] i { background: var(--accento); }
+  .giorno[aria-pressed="true"] :is(b, small) { color: var(--accento); }
+  .filtro { display: inline-flex; align-items: center; gap: 5px; color: var(--accento); font-weight: 600; }
   .filtro svg { font-size: 13px; }
   .alone { position: absolute; inset: 0 0 auto; height: 620px; z-index: -1; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
   .alone::before { content: ""; position: absolute; inset: -80px; background: var(--c) center/cover; filter: blur(90px) saturate(1.6); opacity: .34; }
@@ -83,10 +82,10 @@
   .vetrina .tit { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
   .vetrina .art { font-size: 17px; }
   .occhiello { font-size: 13px; font-weight: 600; color: var(--sec); }
-  .occhiello.pref { color: var(--rosa); }
+  .occhiello.pref { color: var(--accento); }
 
   .tondo { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--su); font-size: 20px; flex: none; }
-  .tondo.si { color: var(--rosa); }
+  .tondo.si { color: var(--accento); }
   .tondo.no { color: var(--sec); }
   .play { transition: transform .15s; }
   .play:active, .tondo:active { transform: scale(.92); }
@@ -100,7 +99,7 @@
   .vetrina .voti .tondo { width: 52px; height: 52px; font-size: 23px; }
   .via { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; aspect-ratio: 1; border-radius: 14px; background: var(--su);
          color: var(--sec); text-align: center; padding: 14px; font-size: 15px; }
-  .annulla { color: var(--rosa); font-weight: 600; min-height: 44px; padding: 0 12px; }
+  .annulla { color: var(--accento); font-weight: 600; min-height: 44px; padding: 0 12px; }
 
   .vuoto { color: var(--sec); padding: 70px 30px; text-align: center; font-size: 18px; line-height: 1.45; }
   footer { font-size: 13px; color: var(--sec); padding: 50px var(--lato) 0; line-height: 1.5; }
@@ -112,14 +111,14 @@
   .barra { display: flex; padding: 5px; border-radius: 36px; }
   .barra button { width: 118px; padding: 8px 0 7px; border-radius: 31px; display: grid; justify-items: center; gap: 3px; font-size: 12px; font-weight: 600; }
   .barra svg { font-size: 25px; }
-  .barra button[aria-pressed="true"] { color: var(--rosa); background: color-mix(in srgb, var(--text) 9%, transparent); }
+  .barra button[aria-pressed="true"] { color: var(--accento); background: color-mix(in srgb, var(--text) 9%, transparent); }
   .lettore { position: relative; overflow: hidden; width: 100%; max-width: 520px; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 10px; border-radius: 22px; }
   .lettore[hidden] { display: none; }
   .lettore img { width: 50px; height: 50px; border-radius: 9px; object-fit: cover; }
   .lettore .t { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
   .lettore .t small { display: block; font-size: 14px; font-weight: 400; color: var(--sec); }
   .lettore .tondo { background: none; font-size: 24px; }
-  .lettore i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--rosa); }
+  .lettore i { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--accento); }
 
   /* scheda dell'uscita */
   dialog { border: 0; color: var(--text); background: var(--foglio); position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: 93dvh; margin: 0 auto;
@@ -132,11 +131,11 @@
   .s-cover { width: min(66vw, 300px); margin: 14px auto 0; display: block; box-shadow: var(--ombra); border-radius: 16px; }
   .s-testa { text-align: center; padding: 20px 0 18px; }
   .s-testa h3 { font-size: 25px; line-height: 1.15; font-weight: 700; letter-spacing: -.02em; }
-  .s-testa .a { font-size: 21px; color: var(--rosa); padding-top: 3px; }
+  .s-testa .a { font-size: 21px; color: var(--accento); padding-top: 3px; }
   .s-testa .m { font-size: 14px; color: var(--sec); padding-top: 6px; }
   .s-azioni { display: flex; gap: 10px; }
   .s-azioni .tondo { width: 54px; height: 54px; font-size: 24px; }
-  .pieno { flex: 1; min-height: 54px; border-radius: 27px; background: var(--su2); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; color: var(--rosa); }
+  .pieno { flex: 1; min-height: 54px; border-radius: 27px; background: var(--su2); font-size: 18px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; color: var(--accento); }
   .gruppo { font-size: 20px; font-weight: 700; padding: 26px 0 6px; }
   .voce { display: flex; align-items: center; gap: 10px; min-height: 58px; border-bottom: .5px solid var(--line); }
   .voce:last-child { border-bottom: 0; }
@@ -150,7 +149,7 @@
   .pl ol { list-style-position: inside; color: var(--sec); line-height: 1.7; padding: 6px 0 18px; }
   .pl-azioni { display: flex; flex-wrap: wrap; gap: 10px; }
   .pl-azioni .pieno { background: var(--su); flex: 1 1 200px; }
-  .pl-azioni .pieno.primo { background: #d91c38; color: #fff; }
+  .pl-azioni .pieno.primo { background: var(--accento); color: #0a0f05; }
   .pl h2 { padding-left: 0; }
 
   @media (min-width: 700px) {
@@ -194,7 +193,7 @@
     .lato .marchio { min-height: 55px; padding-left: 12px; margin-bottom: 12px; }
     .lato h4 { font-size: 13px; font-weight: 600; color: var(--sec); padding: 24px 12px 6px; }
     .lato button:not(.panino) { display: flex; align-items: center; gap: 11px; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 16px; font-weight: 500; }
-    .lato button:not(.panino) svg { color: var(--rosa); font-size: 21px; }
+    .lato button:not(.panino) svg { color: var(--accento); font-size: 21px; }
     .lato button .n { margin-left: auto; color: var(--sec); font-size: 14px; font-variant-numeric: tabular-nums; }
     .lato button[aria-pressed="true"] { background: rgba(255,255,255,.11); font-weight: 600; }
     .lato p { margin-top: auto; padding: 20px 12px 0; font-size: 13px; color: var(--sec); }
@@ -231,6 +230,7 @@
     .vetrina .voti { padding-top: 10px; }
     .vetrina .voti .tondo { background: rgba(255,255,255,.16); }
     .vetrina .voti .tondo.no, .vetrina .voti .tondo.si { color: #fff; }
+    .vetrina .voti .tondo.si[aria-pressed="true"] { color: var(--accento); }
     .vetrina .via { grid-column: 1 / 3; grid-row: 1 / 3; aspect-ratio: auto; background: none; font-size: 18px; color: #fff; }
 
     .griglia { grid-template-columns: repeat(auto-fill, minmax(172px, 1fr)); gap: 32px 20px; }
@@ -256,7 +256,7 @@
     .griglia .card { position: relative; container-type: inline-size; }
     .griglia .voti { position: absolute; left: 10px; top: calc(100cqw - 54px); padding: 0; gap: 8px; }
     .griglia .voti .tondo { background: rgba(30,30,30,.72); color: #fff; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
-    .griglia .voti .si[aria-pressed="true"] { color: var(--rosa); }
+    .griglia .voti .si[aria-pressed="true"] { color: var(--accento); }
     .griglia .voti .tondo, .griglia .quadro .play { opacity: 0; transition: opacity .18s, transform .15s; }
     .griglia .card:is(:hover, :focus-within) :is(.voti .tondo, .play), .griglia .voti .si[aria-pressed="true"], .griglia .play:is(.on, .attesa) { opacity: 1; }
     .griglia .apri .cover { transition: filter .2s; }
@@ -264,7 +264,7 @@
     .tondo:hover, .pieno:hover { filter: brightness(1.25); }
     .lato button:hover { background: rgba(255,255,255,.07); }
     .giorno:not([aria-pressed="true"]):hover i { background: #5a5a5f; }
-    a.voce:hover .nome { color: var(--rosa); }
+    a.voce:hover .nome { color: var(--accento); }
   }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
