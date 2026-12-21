@@ -1,23 +1,23 @@
-"""Raccoglie i "Non mi piace" mandati dalla pagina (via ntfy) e li salva in cache/voti.json.
+"""Raccoglie i "Non mi piace" mandati dalla pagina (servizio su Cloudflare, vedi servizio_voti/) e li salva in cache/voti.json.
 
-ntfy.sh tiene i messaggi solo ~12 ore, quindi GitHub lancia questo script ogni 3 ore.
+GitHub lancia questo script ogni 3 ore. Il servizio conserva tutti i voti, quindi un giro saltato non perde nulla.
+Prima passavano da ntfy.sh, che però rifiuta gli invii fatti dalla pagina (403 "blocked").
 """
 import json, pathlib, urllib.request
 
 QUI = pathlib.Path(__file__).parent
 VOTI = QUI / "cache/voti.json"
-TOPIC = json.loads((QUI / "docs/config.json").read_text())["voti"]  # canale dei voti (lo usa anche la pagina)
+INDIRIZZO = json.loads((QUI / "docs/config.json").read_text())["voti"]  # indirizzo del servizio (lo usa anche la pagina)
 
 
 def main():
     voti = json.loads(VOTI.read_text(encoding="utf-8")) if VOTI.exists() else {"messaggi": {}}
-    url = f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all"
-    req = urllib.request.Request(url, headers={"User-Agent": "RadarUscite/1.0"})
+    req = urllib.request.Request(INDIRIZZO, headers={"User-Agent": "RadarUscite/1.0"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             righe = r.read().decode("utf-8").splitlines()
     except Exception as e:
-        print("ntfy non risponde, riprovo al prossimo giro:", e)
+        print("il servizio dei voti non risponde, riprovo al prossimo giro:", e)
         righe = []
     nuovi = 0
     for riga in righe:

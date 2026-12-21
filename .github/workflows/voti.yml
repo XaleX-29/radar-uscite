@@ -2,7 +2,7 @@ name: Raccogli i Non mi piace
 
 on:
   schedule:
-    - cron: "15 */3 * * *"   # ogni 3 ore (ntfy tiene i messaggi solo 12 ore)
+    - cron: "15 */3 * * *"   # ogni 3 ore 
   workflow_dispatch: {}
 
 permissions:

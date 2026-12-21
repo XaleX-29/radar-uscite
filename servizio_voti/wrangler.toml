@@ -1,0 +1,9 @@
+name = "radar-voti"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "radar-voti"
+database_id = "91124de6-6522-460c-97d6-f2d654770685"
