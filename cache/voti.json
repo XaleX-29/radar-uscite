@@ -429,6 +429,54 @@
 "titolo": "Aschemeer",
 "brano": "Aschemeer",
 "quando": 1797894667
+},
+"d367a472-06c6-46be-9d5a-540dfb1ac0d3": {
+"azione": "si",
+"id": "dz1152298141",
+"artista": "Luca Agnelli",
+"artista_id": "130922",
+"padre": "184176027",
+"sez": "dark_club",
+"da": null,
+"genere": 106,
+"tags": [
+"techno",
+"hard techno"
+],
+"titolo": "Can You Hear Me",
+"brano": "Can You Hear Me",
+"quando": 1797955813
+},
+"c72f549c-e972-4137-a0f1-993c4a07055b": {
+"azione": "si",
+"id": "dz1152298141",
+"artista": "Luca Agnelli",
+"artista_id": "130922",
+"padre": "184176027",
+"sez": "dark_club",
+"da": null,
+"genere": 106,
+"tags": [
+"techno",
+"hard techno"
+],
+"titolo": "Can You Hear Me",
+"brano": "Can You Hear Me",
+"quando": 1797956365
+},
+"379989f1-bee2-493d-bb51-a425f5f48385": {
+"azione": "no",
+"id": "dz1167813252",
+"artista": "Laur",
+"artista_id": "7306846",
+"padre": null,
+"sez": "dark_club",
+"genere": -1,
+"tags": [
+"hardcore techno"
+],
+"titolo": "Legendary Dominion",
+"quando": 1797956494
 }
 }
 }
