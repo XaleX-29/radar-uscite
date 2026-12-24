@@ -2,8 +2,14 @@ name: Radar ogni mattina
 
 on:
   schedule:
-    - cron: "17 3 * * *"   # 04:17 in Italia: GitHub spesso ritarda di qualche ora
-    - cron: "47 5 * * *"   # riserva: se il primo non è partito, recupera (altrimenti salta)
+    # GitHub parte anche 4-7 ore dopo l'orario scritto: metto più tentativi dalla sera prima.
+    # Lavora solo il primo che parte dopo la mezzanotte UTC, gli altri saltano (vedi "Già fatto oggi?").
+    - cron: "17 21 * * *"
+    - cron: "47 22 * * *"
+    - cron: "17 0 * * *"
+    - cron: "47 1 * * *"
+    - cron: "17 3 * * *"
+    - cron: "47 5 * * *"
   workflow_dispatch:        # tasto "Run workflow" per lanciarlo a mano
     inputs:
       giorni:
@@ -23,6 +29,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # sempre i dati più recenti, anche se il giro era in coda
       - name: Già fatto oggi?
         id: check
         run: |

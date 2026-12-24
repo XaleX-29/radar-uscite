@@ -1,6 +1,6 @@
 # RADAR — uscite musicali del giorno
 
-Ogni mattina (06:30) GitHub fa girare `radar.py`, che:
+Ogni mattina presto (GitHub può ritardare di ore; notifica mai prima delle 7) gira `radar.py`, che:
 1. controlla le uscite nuove di ~3.000 artisti su Deezer (tuoi preferiti + simili + "scoperte");
 2. cerca uscite di nicchia su MusicBrainz (ultimi 7 giorni, filtrate per i generi dell'artista);
 3. dà un voto (fan dell'artista + ascolti del brano) e divide in **Pezzi forti** / **Chicche di nicchia**;

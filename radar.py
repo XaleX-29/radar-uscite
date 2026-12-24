@@ -16,6 +16,7 @@ import argparse, datetime as dt, json, math, os, pathlib, re, threading, time
 import urllib.parse, urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from zoneinfo import ZoneInfo
 
 import generi
 from raccogli_voti import carica_voti
@@ -507,6 +508,13 @@ def da_musicbrainz(da, a, gia, pool):
 
 
 # ---------------------------------------------------------------- notifica
+def non_di_notte(ora=None):
+    """Se è prima delle 7 in Italia, ntfy tiene la notifica e la consegna alle 7."""
+    ora = ora or dt.datetime.now(ZoneInfo("Europe/Rome"))
+    sette = ora.replace(hour=7, minute=0, second=0, microsecond=0)
+    return {"At": str(int(sette.timestamp()))} if (sette - ora).total_seconds() > 60 else {}
+
+
 def notifica(nuovi, url_pagina):
     topic = os.environ.get("NTFY_TOPIC")
     if not topic or not nuovi:
@@ -517,7 +525,7 @@ def notifica(nuovi, url_pagina):
         f"{x['artista']} – {x['titolo']}" for x in top)
     req = urllib.request.Request(
         "https://ntfy.sh/" + topic, data=testo.encode("utf-8"), method="POST",
-        headers={"Title": "RADAR - uscite di oggi", "Tags": "headphones",
+        headers={"Title": "RADAR - uscite di oggi", "Tags": "headphones", **non_di_notte(),
                  **({"Click": url_pagina} if url_pagina else {})})
     try:
         urllib.request.urlopen(req, timeout=20)
@@ -550,7 +558,7 @@ def notifica_playlist(settimana, url_pagina):
     testo = f"{len(settimana)} pezzi col ♥ questa settimana. Apri la pagina, tocca ♥ Playlist e copiala su TuneMyMusic."
     req = urllib.request.Request(
         "https://ntfy.sh/" + topic, data=testo.encode("utf-8"), method="POST",
-        headers={"Title": "RADAR - la tua playlist della settimana", "Tags": "heart",
+        headers={"Title": "RADAR - la tua playlist della settimana", "Tags": "heart", **non_di_notte(),
                  **({"Click": url_pagina + "#playlist"} if url_pagina else {})})
     try:
         urllib.request.urlopen(req, timeout=20)
