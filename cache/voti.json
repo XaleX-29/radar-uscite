@@ -477,6 +477,159 @@
 ],
 "titolo": "Legendary Dominion",
 "quando": 1797956494
+},
+"7d142aa8-3c00-4bdc-b44c-0a2fa61af4fa": {
+"azione": "si",
+"id": "dz1167247822",
+"artista": "Opeth",
+"artista_id": "2814",
+"padre": "3021",
+"sez": "scoperte",
+"da": "dark_club",
+"genere": 464,
+"tags": [
+"progressive metal",
+"progressive death metal",
+"progressive rock"
+],
+"titolo": "§4 (Instrumental Version)",
+"brano": "§4 (Instrumental Version)",
+"quando": 1798482381
+},
+"92a66c8f-d4c9-47e1-ab5e-e0ced2943003": {
+"azione": "annulla",
+"tipo": "si",
+"id": "dz1167247822",
+"quando": 1798482382
+},
+"c6cccbbe-7302-46c1-b32d-3128d7d1d8ff": {
+"azione": "no",
+"id": "dz1167247822",
+"artista": "Opeth",
+"artista_id": "2814",
+"padre": "3021",
+"sez": "scoperte",
+"genere": 464,
+"tags": [
+"progressive metal",
+"progressive death metal",
+"progressive rock"
+],
+"titolo": "§4 (Instrumental Version)",
+"quando": 1798482397
+},
+"34c5a3c0-7503-47a8-b177-f406600142f9": {
+"azione": "no",
+"id": "dz1172915852",
+"artista": "Madhubanti Bagchi",
+"artista_id": "4059801",
+"padre": "4121038",
+"sez": "scoperte",
+"genere": -1,
+"tags": [],
+"titolo": "Shararat (Remix)",
+"quando": 1798482429
+},
+"2ac11c01-4473-4d16-8bf7-d9f78833c594": {
+"azione": "no",
+"id": "dz1175551891",
+"artista": "LAZER DIM 700",
+"artista_id": "159929712",
+"padre": "76703992",
+"sez": "scoperte",
+"genere": 116,
+"tags": [],
+"titolo": "Criminal Ways",
+"quando": 1798482450
+},
+"8530b139-6afe-490a-8df6-59669f81791d": {
+"azione": "no",
+"id": "dz1177043131",
+"artista": "Armin van Buuren",
+"artista_id": "10620",
+"padre": "542",
+"sez": "scoperte",
+"genere": 113,
+"tags": [
+"trance",
+"progressive trance",
+"uplifting trance"
+],
+"titolo": "ASOT 1309 - A State of Trance Episode 1309 (Top 50 of 2026)",
+"quando": 1798483392
+},
+"e0a8e562-3ae4-4d67-ba8f-5d79d2adf3fc": {
+"azione": "annulla",
+"tipo": "no",
+"id": "dz1177043131",
+"quando": 1798483393
+},
+"4343a4d5-5cc2-4909-88d7-fb5e8e816aad": {
+"azione": "no",
+"id": "dz1167247822",
+"artista": "Opeth",
+"artista_id": "2814",
+"padre": "3021",
+"sez": "scoperte",
+"genere": 464,
+"tags": [
+"progressive metal",
+"progressive death metal",
+"progressive rock"
+],
+"titolo": "§4 (Instrumental Version)",
+"quando": 1798487585
+},
+"bc0492d4-a84b-4130-ac21-b068732ed966": {
+"azione": "no",
+"id": "dz1172915852",
+"artista": "Madhubanti Bagchi",
+"artista_id": "4059801",
+"padre": "4121038",
+"sez": "scoperte",
+"genere": -1,
+"tags": [],
+"titolo": "Shararat (Remix)",
+"quando": 1798487586
+},
+"50ca38e7-db14-4657-869f-e0f983f11ca7": {
+"azione": "no",
+"id": "dz1175551891",
+"artista": "LAZER DIM 700",
+"artista_id": "159929712",
+"padre": "76703992",
+"sez": "scoperte",
+"genere": 116,
+"tags": [],
+"titolo": "Criminal Ways",
+"quando": 1798487586
+},
+"f7adc68b-181e-40c3-b71c-18324b05b472": {
+"azione": "no",
+"id": "dz1178175721",
+"artista": "Keluar",
+"artista_id": "5965282",
+"padre": "5443301",
+"sez": "scoperte",
+"genere": 106,
+"tags": [
+"electronic",
+"ebm"
+],
+"titolo": "StGERVAISlesBAINS",
+"quando": 1798493636
+},
+"ad7b067b-1afe-4b23-a722-7f7e27557482": {
+"azione": "no",
+"id": "dz1178067631",
+"artista": "SANNA",
+"artista_id": "251512",
+"padre": "128598602",
+"sez": "scoperte",
+"genere": -1,
+"tags": [],
+"titolo": "Бриллианты и порох",
+"quando": 1798493649
 }
 }
 }
