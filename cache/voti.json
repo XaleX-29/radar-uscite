@@ -630,6 +630,60 @@
 "tags": [],
 "titolo": "Бриллианты и порох",
 "quando": 1798493649
+},
+"31f6d04b-b9f4-456f-a095-2037123eb32e": {
+"azione": "no",
+"id": "dz1179675911",
+"artista": "Rew",
+"artista_id": "4715094",
+"padre": "173776117",
+"sez": "scoperte",
+"genere": 152,
+"tags": [],
+"titolo": "Cybertron Holiday Truce",
+"quando": 1798653825
+},
+"56dc68d3-97fb-4e43-8835-26a5de3df1c0": {
+"azione": "no",
+"id": "dz1180033731",
+"artista": "LUK3",
+"artista_id": "13468575",
+"padre": "115028",
+"sez": "scoperte",
+"genere": 106,
+"tags": [],
+"titolo": "Cloud 9",
+"quando": 1798653841
+},
+"e07db5b1-f4ac-4dbf-b446-5b0a3aa69495": {
+"azione": "no",
+"id": "dz1169085772",
+"artista": "Kute",
+"artista_id": "97095272",
+"padre": "125722472",
+"sez": "scoperte",
+"genere": 464,
+"tags": [
+"phonk",
+"drift phonk"
+],
+"titolo": "Vabadus",
+"quando": 1798653924
+},
+"4db9abf5-608d-4506-a9b2-8b3f79f209e4": {
+"azione": "no",
+"id": "dz1173686522",
+"artista": "Sayf",
+"artista_id": "1414085",
+"padre": "118400872",
+"sez": "rap_scuro",
+"genere": 116,
+"tags": [
+"electropop",
+"pop rap"
+],
+"titolo": "El Umbral",
+"quando": 1798653962
 }
 }
 }
