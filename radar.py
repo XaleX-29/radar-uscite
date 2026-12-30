@@ -24,7 +24,7 @@ from raccogli_voti import carica_voti
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
-VERSIONE_POOL = 6  # cambiala per forzare la ricostruzione
+VERSIONE_POOL = 7  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
@@ -33,6 +33,7 @@ SEZIONI = {
     "rap_scuro": "Rap / trap estero",
     "hyperpop": "Hyperpop / glitch",
     "dark_club": "Dark / EBM / techno",
+    "pop_scuro": "Pop scuro",
     "eccezioni": "Eccezioni (rock/metal)",
     "scoperte": "Scoperte e altro",
 }
@@ -53,8 +54,12 @@ SEZ_GENERI = {
     "rap_scuro": {116, 106, 113, 85, 152, 464, 75},
     "hyperpop": {132, 106, 113, 85, 116},
     "dark_club": {106, 113, 85, 152},
+    "pop_scuro": {132, 85, 106, 113, 116, 152, 165, 466},  # anche R&B e folk
     "eccezioni": {152, 464, 85, 132, 106, 113},
 }
+# Pop da classifica che Deezer dà come simile a Billie Eilish & co., ma non è scuro
+POP_NO = {"harry styles", "charlie puth", "selena gomez", "olivia rodrigo", "madison beer", "ellie goulding",
+          "sam smith", "the kid laroi", "mgk", "lauv", "alessia cara", "vance joy", "bastille", "charli xcx", "dean lewis"}
 # Scoperte "diverse": generi fuori dalla sezione d'origine, ammessi solo se il pezzo è solido
 GENERI_LARGHI = {116, 106, 113, 85, 132, 152, 464, 75}
 
@@ -70,6 +75,7 @@ TAG_MB = {  # tag MusicBrainz -> sezione
     "breakcore": "hyperpop", "jersey club": "hyperpop", "pluggnb": "hyperpop", "electroclash": "hyperpop",
     "post-punk": "dark_club", "synth-punk": "dark_club", "minimal wave": "dark_club",
     "techno": "dark_club", "hardstyle": "dark_club", "gabber": "dark_club", "hardcore techno": "dark_club",
+    "dark pop": "pop_scuro", "alternative r&b": "pop_scuro", "southern gothic": "pop_scuro", "slowcore": "pop_scuro",
     "schranz": "dark_club", "hard trance": "dark_club", "aggrotech": "dark_club", "dark electro": "dark_club",
 }
 
@@ -108,6 +114,8 @@ TAG_VIETATI = {"jazz", "country", "schlager", "christmas", "classical", "bollywo
 TAG_ROCK = {"rock", "indie rock", "alternative rock", "hard rock", "classic rock", "metal", "heavy metal",
             "metalcore", "post-hardcore", "punk", "pop punk", "garage rock", "grunge", "emo",
             "post-rock", "shoegaze", "stoner rock", "progressive rock", "thrash metal", "death metal"}
+# nel Pop scuro questi vanno bene (David Kushner, Ethel Cain, The Neighbourhood...)
+TAG_OK_POP_SCURO = {"folk", "singer-songwriter", "indie pop", "rock", "indie rock", "alternative rock", "shoegaze"}
 _tag = json.loads(TAG_CACHE.read_text(encoding="utf-8")) if TAG_CACHE.exists() else {}
 _tag_lock = threading.Lock()
 _mb_ultimo = [0.0]
@@ -235,12 +243,16 @@ def costruisci_pool():
     with ThreadPoolExecutor(6) as ex:
         ris1 = list(ex.map(simili, liv0))
     nuovi1 = []
+    # Pop scuro: un simile entra solo se è simile ad almeno 2 dei tuoi, sennò arriva il pop da classifica
+    volte = Counter(str(a["id"]) for k, rel in ris1 if pool[k]["sez"] == "pop_scuro" for a in rel)
     for k, rel in ris1:
         sez = pool[k]["sez"]
         for a in rel[:8] if sez == "eccezioni" else rel:
             if sez == "eccezioni" and a.get("nb_fan", 0) < 50_000:
                 continue  # in generi che ti piacciono meno: solo artisti solidi
-            if aggiungi(a, sez, 1, padre=k) and sez != "eccezioni":
+            if sez == "pop_scuro" and (volte[str(a["id"])] < 2 or a["name"].lower() in POP_NO):
+                continue
+            if aggiungi(a, sez, 1, padre=k) and sez not in ("eccezioni", "pop_scuro"):
                 nuovi1.append(str(a["id"]))
     print(f"  livello 1: {len(nuovi1)} artisti simili")
 
@@ -337,7 +349,7 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
         return None
     alb, lead, tracce = det
     gid = alb.get("genre_id", 0)
-    if gid in GENERI_NO or TITOLI_NO.search(alb.get("title", "")):
+    if (gid in GENERI_NO and not (gid == 466 and info["sez"] == "pop_scuro")) or TITOLI_NO.search(alb.get("title", "")):
         return None
     ammessi = SEZ_GENERI.get(info.get("da") or info["sez"])
     fuori_genere = bool(ammessi and gid > 0 and gid not in ammessi)
@@ -354,10 +366,11 @@ def elemento(k, info, alb_breve, fonte="Deezer"):
     # Artisti seguiti: niente tag MusicBrainz, cercati per nome possono essere di un omonimo (es. Shiva)
     tags = [] if info["livello"] == 0 else info.get("tags") or generi_artista(artista)
     if tags:
+        ok = TAG_OK_POP_SCURO if info["sez"] == "pop_scuro" else set()
         primi = set(tags[:3])
-        if primi & TAG_VIETATI:
+        if primi & (TAG_VIETATI - ok):
             return None
-        if info["sez"] not in ("eccezioni", "rap_scuro") and tags[0] in TAG_ROCK:
+        if info["sez"] not in ("eccezioni", "rap_scuro") and tags[0] in TAG_ROCK - ok:
             return None  # rock/metal solo nelle Eccezioni (e nel rap scuro, per il trap metal)
     s = punteggio(fan, lead.get("rank", 0), info["livello"])
     s -= penalita(info.get("padre"), info["sez"], gid, tags or ())

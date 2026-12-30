@@ -14,12 +14,19 @@ SEZIONI = {
     "dark_club": ["darkwave", "cold wave", "ebm", "industrial", "post-punk", "deathrock", "rock gotico", "synthpop",
                   "techno", "hard techno", "hardcore techno", "gabber", "frenchcore", "tekno", "acid techno",
                   "hip hop tedesco", "hardstyle"],
+    "pop_scuro": ["dark r&b", "southern gothic"],
     # Generi che di solito NON ti piacciono, ma di cui hai salvato qualche artista
     "eccezioni": ["metalcore", "metal", "nu metal", "rap metal", "metal alternativo", "rock", "emo",
                   "screamo", "pop punk", "punk", "garage rock", "indie", "rock alternativo", "post-hardcore"],
 }
+# Pop scuro: Spotify quasi mai scrive il genere di questi artisti, quindi la lista è a mano
+POP_SCURO = """Billie Eilish, The Weeknd, NF, David Kushner, Ethel Cain,
+The Neighbourhood, Lorde, Shaya Zamora, SYML, Labrinth, Two Feet, Lana Del Rey, Cigarettes After Sex, Artemas,
+RAIGN, Ruelle, Tommee Profitt, EDEN, Erin LeCount, 44phantom, Austin George, Cleffy, Sevdaliza, 070 Shake, The xx, Phantogram, Sam Tinnesz,
+Fleurie, Bohnes, sombr, Tom Odell, Woodkid, Hozier, Matt Maeson, Gigi Perez, Chance Peña, Temper City, Elley Duhé,
+Neoni, Lykke Li, Ursine Vulpine, Jaymes Young, Isak Danielson, Mikky Ekko, Yuston XIII, Halsey"""
 # Artisti senza genere su Spotify, messi a mano
-A_MANO = {"Jutes": "eccezioni", "Clamö": "trap_it"}
+A_MANO = {"Jutes": "eccezioni", "Clamö": "trap_it", **{a.strip(): "pop_scuro" for a in POP_SCURO.split(",")}}
 # playlist già fatte insieme -> sezione
 FILE_PLAYLIST = {
     "04_sangue_freddo.txt": "rap_scuro", "10_lama.txt": "rap_scuro",

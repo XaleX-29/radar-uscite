@@ -20,6 +20,10 @@ Decide anche la sezione. Per rifare i generi di tutte le uscite in pagina: `pyth
 I generi veri degli artisti vengono da MusicBrainz (gratis, senza chiave), salvati in `cache/tag_artisti.json`.
 Last.fm NON si usa: ora vuole l'abbonamento Pro.
 
+## Pop scuro
+Sezione aggiunta il 30/12/2026 (Billie Eilish, The Weeknd, NF, David Kushner, Ethel Cain...). Gli artisti sono scritti a mano in `POP_SCURO` (`prepara_semi.py`),
+perché Spotify spesso non ne scrive il genere. Un simile entra solo se è simile ad almeno 2 di loro; `POP_NO` in `radar.py` esclude il pop da classifica.
+
 ## File
 - `radar.py` — il programma che cerca le uscite.
 - `prepara_semi.py` — rifà `seeds.json` (artisti di partenza) dai Liked Songs. Lancialo se aggiorni `Liked_Songs.csv`.

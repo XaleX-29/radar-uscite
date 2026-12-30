@@ -52,6 +52,8 @@ TAG = {
         "brazilian phonk": "Phonk", "ambient": "Ambient"}.items()},
     **{t: ("pop", e) for t, e in {"hyperpop": "Hyperpop", "digicore": "Hyperpop", "glitchcore": "Hyperpop",
                                   "synthpop": "Synthpop", "synth-pop": "Synthpop"}.items()},
+    "dark pop": ("pop", "Dark pop"), "alternative r&b": ("pop", "R&B alternativo"),
+    "slowcore": ("alt", "Slowcore"), "dream pop": ("alt", "Dream pop"),
     "post-punk": ("alt", "Post-punk"), "gothic rock": ("alt", "Gothic"), "gothic": ("alt", "Gothic"),
 }
 GENERICHE = {"Rap", "Elettronica", "Dance", "Pop", "Alternativa"}
@@ -126,6 +128,9 @@ def sezione(u, fam, nome, italiano, nucleo):
     origine, pref = u["origine"], u.get("preferito")
     if origine == "scoperte":
         return "scoperte"
+    # Pop scuro: i tuoi restano qui anche se il disco è segnato rap (NF) o R&B (The Weeknd)
+    if origine == "pop_scuro" and (pref or fam in ("pop", "alt") or nome == "Elettronica"):
+        return "pop_scuro"
     if fam is None:
         return origine if pref else "scoperte"
     if nome in DARK:
@@ -159,7 +164,8 @@ def assegna(uscite, dz):
         g_deezer = [g["name"] for g in (a.get("genres") or {}).get("data", [])]
         fam, nome = etichetta(g_apple, g_deezer, u.get("tags", []))
         # tolgo solo se anche Deezer non lo dà come rap o elettronica (Apple a volte sbaglia)
-        if g_apple.lower() in VIETATI and not u.get("preferito") and fam not in ("rap", "el"):
+        if g_apple.lower() in VIETATI and not u.get("preferito") and fam not in ("rap", "el") \
+                and not (g_apple.lower() == "folk" and u["origine"] == "pop_scuro"):
             continue
         italiano = False
         if fam == "rap" and u["origine"] == "trap_it":
