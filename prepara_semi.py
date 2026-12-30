@@ -19,7 +19,7 @@ SEZIONI = {
                   "screamo", "pop punk", "punk", "garage rock", "indie", "rock alternativo", "post-hardcore"],
 }
 # Artisti senza genere su Spotify, messi a mano
-A_MANO = {"Jutes": "eccezioni"}
+A_MANO = {"Jutes": "eccezioni", "Clamö": "trap_it"}
 # playlist già fatte insieme -> sezione
 FILE_PLAYLIST = {
     "04_sangue_freddo.txt": "rap_scuro", "10_lama.txt": "rap_scuro",

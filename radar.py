@@ -24,7 +24,7 @@ from raccogli_voti import carica_voti
 QUI = pathlib.Path(__file__).parent
 SEMI = QUI / "seeds.json"
 POOL = QUI / "cache/pool.json"
-VERSIONE_POOL = 5  # cambiala per forzare la ricostruzione
+VERSIONE_POOL = 6  # cambiala per forzare la ricostruzione
 DATI = QUI / "docs/data.json"
 UA = "RadarUscite/1.0 (progetto personale, uso non commerciale)"
 
